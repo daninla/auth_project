@@ -17,7 +17,7 @@
 ## 3. Concurrency
 Requests are sent in parallel against a listening server. In `test/integration/races.test.ts` contention is forced by holding a row lock from a second connection until every request is waiting on it.
 
-- Forced: password change vs refresh of the same session; one challenge, one backup code and one reset token submitted concurrently; two backup code regenerations.
+- Forced: password change vs refresh of the same session; one challenge, one backup code and one reset token submitted concurrently; two backup code regenerations; parallel wrong codes never exceed the challenge attempts or the per-user budget.
 - Unforced (`Promise.all`): password reset vs sign-in and refresh, and the cases in the other integration suites.
 
 ## 4. Acceptance traceability (SPEC §6)
@@ -33,7 +33,7 @@ Requests are sent in parallel against a listening server. In `test/integration/r
 | 8 | reset expiry/one-time | I | boundary, reuse, parallel |
 | 9 | reset revokes all | I,E | all sessions die, challenges die, 2FA remains |
 | 10 | change password | I,E | current required; others revoked; old access token dead |
-| 11 | re-auth | I,W | missing, expired, wrong method, other session, second use |
+| 11 | re-auth | I,E | missing, expired, wrong method, other session, second use |
 | 12 | ownership | I | foreign session → 404, untouched |
 | 13 | limits, generic recovery | I | 429 per endpoint; identical forgot responses |
 | 14 | history UI | W,E | active, revoked, expired rows; revoke one/others |

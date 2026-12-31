@@ -122,3 +122,45 @@ describe('single-use values under forced contention', () => {
     expect(await t.db.backupCode.count({ where: { user: { email: account.email } } })).toBe(10);
   });
 });
+
+describe('parallel wrong codes', () => {
+  const wrong = (challengeToken: string) =>
+    t.post('/auth/2fa/verify', {
+      challengeToken,
+      method: 'backup_code',
+      code: 'AAAA-AAAA-AAAA-AAAA',
+    });
+  const failures = async (email: string) =>
+    (await t.db.user.findUniqueOrThrow({ where: { email } })).mfaFailedCount;
+
+  async function protectedEmail() {
+    const account = await t.signUp();
+    await t.enableTwoFactor(account);
+    return account.email;
+  }
+
+  it('never exceed the attempts of one challenge', async () => {
+    const email = await protectedEmail();
+    const challengeToken = await t.challenge(email);
+    const responses = await t.contend(LOCK_USER, [email], () =>
+      Array.from({ length: 8 }, () => wrong(challengeToken)),
+    );
+    expect(responses.every((r) => r.status === 401)).toBe(true);
+    expect(responses.filter((r) => r.body.error.code === 'INVALID_CODE')).toHaveLength(5);
+    expect(await failures(email)).toBe(5);
+  });
+
+  it('never exceed the budget of the user across challenges', async () => {
+    const email = await protectedEmail();
+    const first = await t.challenge(email);
+    for (let i = 0; i < 5; i++) await wrong(first).expect(401);
+    const second = await t.challenge(email);
+    for (let i = 0; i < 3; i++) await wrong(second).expect(401);
+    const third = await t.challenge(email);
+    const responses = await t.contend(LOCK_USER, [email], () =>
+      Array.from({ length: 6 }, () => wrong(third)),
+    );
+    expect(responses.map((r) => r.status).sort()).toEqual([401, 401, 429, 429, 429, 429]);
+    expect(await failures(email)).toBe(10);
+  });
+});

@@ -26,6 +26,7 @@ describe('sessions page', () => {
         session({ id: 'current', current: true, browser: 'Chrome' }),
         session({ id: 'other' }),
         session({ id: 'old', status: 'revoked', revokedAt: '2026-01-02T10:00:00.000Z' }),
+        session({ id: 'stale', status: 'expired' }),
       ],
       nextCursor: null,
     });
@@ -34,6 +35,7 @@ describe('sessions page', () => {
 
     expect(await screen.findByText('Chrome on macOS')).toBeDefined();
     expect(screen.getByText('Revoked')).toBeDefined();
+    expect(screen.getByText('Expired')).toBeDefined();
     expect(screen.getByText('This device')).toBeDefined();
     await user.click(screen.getByRole('button', { name: 'Revoke' }));
     await waitFor(() => expect(revoke).toHaveBeenCalledWith('other'));

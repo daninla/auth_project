@@ -15,13 +15,19 @@
     "test:unit": "pnpm --filter @auth/contracts build && pnpm --filter @auth/api test:unit",
     "test:int": "pnpm --filter @auth/contracts build && pnpm --filter @auth/api test:int",
     "test:web": "pnpm --filter @auth/contracts build && pnpm --filter @auth/web test",
-    "db:up": "docker compose up -d --wait postgres"
+    "db:up": "docker compose up -d --wait postgres",
+    "test:e2e": "pnpm build && playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
+    "otplib": "^13.6.0",
+    "pg": "^8.23.1",
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.79.0"

@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { VerifyTwoFactorForm } from '@/features/auth-verify-2fa';
 import { LoginPage } from '@/pages/login';
 import { authService } from '@/services/auth';
 import { authState } from '@/shared/api';
@@ -40,6 +41,20 @@ describe('login', () => {
     await user.click(screen.getByRole('button', { name: 'Verify' }));
     await waitFor(() => expect(authState.getStatus()).toBe('authenticated'));
     expect(verify).toHaveBeenCalledWith({ challengeToken, method: 'totp', code: '123456' });
+  });
+
+  it('accepts an authenticator code typed with a space', async () => {
+    const verify = vi
+      .spyOn(authService, 'verifyTwoFactor')
+      .mockResolvedValue({ accessToken: 'access', expiresIn: 600 });
+    const { user } = renderWithApp(
+      <VerifyTwoFactorForm challengeToken={'a'.repeat(43)} onExpired={() => {}} />,
+    );
+    await user.type(screen.getByLabelText('Authentication code'), '123 456');
+    await user.click(screen.getByRole('button', { name: 'Verify' }));
+    await waitFor(() =>
+      expect(verify).toHaveBeenCalledWith(expect.objectContaining({ code: '123456' })),
+    );
   });
 
   it('accepts a backup code in any formatting', async () => {

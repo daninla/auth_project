@@ -64,6 +64,7 @@ All endpoints may also return VALIDATION_ERROR, CSRF_REJECTED (unsafe methods), 
 
 ## 3. Behaviour notes
 - The "10/15 min per user" limit on 2FA verify is the persistent second-factor budget (SECURITY §6), shared with TOTP re-auth and confirm. When exhausted all three return 429 RATE_LIMITED with `Retry-After`, without checking the code.
+- Spaces in a TOTP code are ignored ("123 456" equals "123456").
 - A TOTP code accepted once (confirm, login or re-auth) is rejected if submitted again; the UI says to wait for the next code.
 - `/auth/refresh` clears the cookie when the session is revoked, expired or reused; it does **not** clear it for a token that was merely superseded by a password change.
 - Re-auth lasts 5 minutes, is bound to the session, and is consumed by the action that uses it.

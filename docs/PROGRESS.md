@@ -16,6 +16,7 @@ Status: implemented, tested and independently reviewed (no critical or high find
 ### 2026-12-31 — Owner changes
 - Session list shows active sessions only (history UI requirement dropped by the owner; ended rows are still kept 90 days server-side). Single-use hooks and helpers merged into the files that use them.
 - Observed: lint and typecheck clean; API 99 tests, web 11, Playwright 5/5.
+- Authenticator codes typed with a space are now accepted; observed web 12 tests, API 99, Playwright 5/5.
 
 ### 2026-12-31 — Independent reviews
 - `security-reviewer` and `reviewer`, read-only: 0 critical, 0 high, 3 medium, the rest low or informational.

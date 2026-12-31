@@ -18,7 +18,12 @@ export const newPasswordSchema = z
   .min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters`)
   .max(PASSWORD_MAX_LENGTH);
 
-export const totpCodeSchema = z.string().regex(/^\d{6}$/, 'Enter the 6-digit code');
+/** Spaces are ignored: authenticator apps show the code as "123 456". */
+export const totpCodeSchema = z
+  .string()
+  .max(32)
+  .transform((value) => value.replace(/\s/g, ''))
+  .pipe(z.string().regex(/^\d{6}$/, 'Enter the 6-digit code'));
 
 /** 16 base32 characters; case, spaces and hyphens are ignored. */
 export const backupCodeSchema = z

@@ -107,7 +107,7 @@ export class TwoFactorService {
       await this.sessions.clearReauth(user.id);
       return this.issueBackupCodes(user.id);
     });
-    if (!backupCodes) throw new AppError('INVALID_CODE', { status: 403 });
+    if (!backupCodes) throw new AppError('INVALID_CODE', { confirmation: true });
     this.log.record('two_factor_enabled', { userId: auth.userId, sessionId: auth.sessionId });
     return { backupCodes };
   }

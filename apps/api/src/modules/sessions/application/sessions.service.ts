@@ -33,8 +33,7 @@ export interface IssuedSession {
 
 const after = (date: Date, seconds: number) => new Date(date.getTime() + seconds * 1000);
 const earliest = (a: Date, b: Date) => (a < b ? a : b);
-const invalidRefresh = (clearRefreshCookie: boolean) =>
-  new AppError('REFRESH_INVALID', { clearRefreshCookie });
+const invalidRefresh = (endsSession: boolean) => new AppError('REFRESH_INVALID', { endsSession });
 
 export class SessionsService {
   constructor(
@@ -136,7 +135,7 @@ export class SessionsService {
     }
     const threshold = new Date(now.getTime() - ACTIVITY_WRITE_INTERVAL_MS);
     if (session.lastActivityAt < threshold) await this.sessions.touch(session.id, now, threshold);
-    return { userId: session.userId, sessionId: session.id };
+    return { userId: session.userId, sessionId: session.id, tokenVersion: session.tokenVersion };
   }
 
   /** Re-checks the caller's session under lock; every authenticated mutation goes through this. */
@@ -145,6 +144,7 @@ export class SessionsService {
     if (
       !session ||
       session.userId !== auth.userId ||
+      session.tokenVersion !== auth.tokenVersion ||
       sessionStatus(session, this.clock.now()) !== 'active'
     ) {
       throw new AppError('UNAUTHENTICATED');

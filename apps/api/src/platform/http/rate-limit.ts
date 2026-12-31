@@ -7,6 +7,17 @@ import { RATE_LIMIT_KEY, type AppRequest, type RateRule } from './decorators.js'
 
 const DEFAULT_PER_MINUTE = 100;
 const SWEEP_THRESHOLD = 10_000;
+const MAX_WINDOWS = 100_000;
+
+/** A single IPv6 client usually controls a whole /64, so that is what gets counted. */
+export function addressKey(ip: string): string {
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [head = '', tail] = ip.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const zeros = tail === undefined ? [] : Array<string>(8 - left.length - right.length).fill('0');
+  return [...left, ...zeros, ...right].slice(0, 4).join(':');
+}
 
 /** Fixed-window counters in memory: valid for a single API instance only. */
 @Injectable()
@@ -25,6 +36,8 @@ export class RateLimiter {
     if (!window || window.resetAt <= now) {
       window = { count: 0, resetAt: now + windowSeconds * 1000 };
       this.windows.set(key, window);
+      // Oldest first: memory stays bounded even under a flood of distinct keys.
+      if (this.windows.size > MAX_WINDOWS) this.windows.delete(this.windows.keys().next().value!);
     }
     window.count += 1;
     if (window.count > limit * this.config.env.RATE_LIMIT_MULTIPLIER) {
@@ -58,11 +71,12 @@ abstract class BaseRateGuard implements CanActivate {
       this.reflector.get<RateRule[] | undefined>(RATE_LIMIT_KEY, context.getHandler()) ?? [];
     const route = `${context.getClass().name}.${context.getHandler().name}`;
     for (const rule of rules.filter(wanted)) {
+      const ip = addressKey(request.ip ?? '');
       const subject = {
-        ip: request.ip ?? '',
+        ip,
         user: request.auth?.userId ?? '',
         email: emailOf(request),
-        'ip+email': `${request.ip ?? ''}|${emailOf(request)}`,
+        'ip+email': `${ip}|${emailOf(request)}`,
       }[rule.by];
       this.limiter.consume(
         `${route}|${rule.by}|${rule.windowSeconds}|${subject}`,
@@ -82,7 +96,7 @@ export class AnonymousRateGuard extends BaseRateGuard {
 
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<AppRequest>();
-    this.limiter.consume(`all|${request.ip ?? ''}`, DEFAULT_PER_MINUTE, 60);
+    this.limiter.consume(`all|${addressKey(request.ip ?? '')}`, DEFAULT_PER_MINUTE, 60);
     this.apply(context, (rule) => rule.by !== 'user');
     return true;
   }

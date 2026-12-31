@@ -30,6 +30,8 @@ export type SecurityEvent =
   | 'login_succeeded'
   | 'login_failed'
   | 'second_factor_failed'
+  | 'reauth_failed'
+  | 'password_change_failed'
   | 'refresh_reuse_detected'
   | 'sessions_revoked'
   | 'password_changed'

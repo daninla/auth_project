@@ -22,6 +22,7 @@ interface Operation {
   body?: z.ZodType;
   errors?: Partial<Record<number, ErrorCode[]>>;
   limit?: string;
+  query?: object[];
   example?: unknown;
 }
 
@@ -43,7 +44,7 @@ export const OPERATIONS: Record<string, Operation> = {
     csrfHeader: true,
     body: loginSchema,
     errors: { 401: ['INVALID_CREDENTIALS'] },
-    limit: '5/min per IP+email, 30/hour per email',
+    limit: '30/min per IP, 5/min per IP+email, 30/hour per email',
     example: { status: '2fa_required', challengeToken: '<opaque>', expiresIn: 300 },
   },
   'post /api/v1/auth/2fa/verify': {
@@ -148,6 +149,16 @@ export const OPERATIONS: Record<string, Operation> = {
     summary: 'Own sessions, newest first; query: cursor, limit (1–100)',
     success: 200,
     auth: 'bearer',
+    errors: { 400: ['VALIDATION_ERROR'] },
+    query: [
+      { name: 'cursor', in: 'query', required: false, schema: { type: 'string', format: 'uuid' } },
+      {
+        name: 'limit',
+        in: 'query',
+        required: false,
+        schema: { type: 'integer', minimum: 1, maximum: 100 },
+      },
+    ],
     example: { items: [], nextCursor: null },
   },
   'delete /api/v1/sessions/{sessionId}': {
@@ -155,14 +166,20 @@ export const OPERATIONS: Record<string, Operation> = {
     success: 204,
     auth: 'bearer',
     csrfHeader: true,
-    errors: { 404: ['SESSION_NOT_FOUND'] },
+    errors: { 400: ['VALIDATION_ERROR'], 404: ['SESSION_NOT_FOUND'] },
     limit: '30/min per user',
   },
   'get /api/v1/users/me': {
     summary: 'Current user',
     success: 200,
     auth: 'bearer',
-    example: { id: '<uuid>', email: 'ada@example.com', twoFactorEnabled: false, backupCodesRemaining: 0 },
+    example: {
+      id: '<uuid>',
+      email: 'ada@example.com',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      twoFactorEnabled: false,
+      backupCodesRemaining: 0,
+    },
   },
 };
 
@@ -192,6 +209,7 @@ export function buildOpenApi(app: INestApplication): OpenAPIObject {
       operation.summary = spec.summary;
       if (spec.limit) operation.description = `Rate limit: ${spec.limit}.`;
       if (spec.auth) operation.security = [{ [spec.auth]: [] }];
+      if (spec.query) operation.parameters = spec.query;
       if (spec.csrfHeader) {
         operation.parameters = [
           ...((operation.parameters as unknown[] | undefined) ?? []),

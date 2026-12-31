@@ -32,12 +32,15 @@ export function matchTotpStep(secret: string, code: string, now: Date): number |
 
 export function otpauthUri(secret: string, account: string, issuer: string): string {
   const label = `${encodeURIComponent(issuer)}:${encodeURIComponent(account)}`;
-  const query = new URLSearchParams({
+  // encodeURIComponent, not URLSearchParams: some authenticator apps show "+" literally.
+  const query = Object.entries({
     secret,
     issuer,
     algorithm: 'SHA1',
     digits: String(DIGITS),
     period: String(TOTP_PERIOD_SECONDS),
-  });
-  return `otpauth://totp/${label}?${query.toString()}`;
+  })
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join('&');
+  return `otpauth://totp/${label}?${query}`;
 }

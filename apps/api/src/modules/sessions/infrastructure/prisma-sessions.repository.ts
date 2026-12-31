@@ -32,7 +32,10 @@ export class PrismaSessionsRepository extends SessionsRepository {
     return this.findById(id);
   }
 
-  listByUser(userId: string, limit: number, cursor?: string): Promise<SessionRecord[]> {
+  async listByUser(userId: string, limit: number, cursor?: string): Promise<SessionRecord[]> {
+    if (cursor && !(await this.db.client.session.findFirst({ where: { id: cursor, userId } }))) {
+      return [];
+    }
     return this.db.client.session.findMany({
       where: { userId },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -47,7 +50,8 @@ export class PrismaSessionsRepository extends SessionsRepository {
       id: { equals: selector.sessionId, not: selector.exceptSessionId },
     };
     const { count } = await this.db.client.session.updateMany({
-      where: { ...where, revokedAt: null },
+      // An expired session stays "expired" in the history instead of becoming "revoked".
+      where: { ...where, revokedAt: null, idleExpiresAt: { gt: now } },
       data: { revokedAt: now, revokeReason: reason },
     });
     // A separate statement sees a successor committed by a refresh we waited for.

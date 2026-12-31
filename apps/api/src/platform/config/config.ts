@@ -1,7 +1,16 @@
 import { z } from 'zod';
 
-const integer = (fallback: number, min: number) =>
-  z.coerce.number().int().min(min).default(fallback);
+const integer = (fallback: number, min: number, max = Number.MAX_SAFE_INTEGER) =>
+  z.coerce.number().int().min(min).max(max).default(fallback);
+
+const DAY = 86_400;
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+const originList = (value: string) =>
+  value
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
 
 const schema = z
   .object({
@@ -36,13 +45,13 @@ const schema = z
     ARGON2_MEMORY_KIB: integer(19456, 19456),
     ARGON2_TIME_COST: integer(2, 2),
     ARGON2_PARALLELISM: integer(1, 1),
-    ACCESS_TOKEN_TTL_SECONDS: integer(600, 1),
-    SESSION_IDLE_TTL_SECONDS: integer(7 * 86400, 1),
-    SESSION_ABSOLUTE_TTL_SECONDS: integer(30 * 86400, 1),
-    CHALLENGE_TTL_SECONDS: integer(300, 1),
-    RESET_TOKEN_TTL_SECONDS: integer(1800, 1),
-    TOTP_SETUP_TTL_SECONDS: integer(600, 1),
-    REAUTH_TTL_SECONDS: integer(300, 1),
+    ACCESS_TOKEN_TTL_SECONDS: integer(600, 1, 3600),
+    SESSION_IDLE_TTL_SECONDS: integer(7 * 86400, 1, 90 * DAY),
+    SESSION_ABSOLUTE_TTL_SECONDS: integer(30 * 86400, 1, 365 * DAY),
+    CHALLENGE_TTL_SECONDS: integer(300, 1, 3600),
+    RESET_TOKEN_TTL_SECONDS: integer(1800, 1, DAY),
+    TOTP_SETUP_TTL_SECONDS: integer(600, 1, 3600),
+    REAUTH_TTL_SECONDS: integer(300, 1, 3600),
     SESSION_RETENTION_DAYS: integer(90, 1),
     /** Raises all rate limits for local test runs; must stay 1 in production. */
     RATE_LIMIT_MULTIPLIER: integer(1, 1),
@@ -53,6 +62,22 @@ const schema = z
     if (!env.TOTP_ENCRYPTION_KEYS.has(env.TOTP_ACTIVE_KEY_ID)) {
       issue('TOTP_ACTIVE_KEY_ID', 'is not present in TOTP_ENCRYPTION_KEYS');
     }
+    for (const name of ['WEB_ORIGIN', 'CORS_ORIGINS'] as const) {
+      const entries = originList(env[name]);
+      if (name === 'WEB_ORIGIN' && entries.length === 0) issue(name, 'must list an origin');
+      for (const entry of entries) {
+        const url = URL.parse(entry);
+        if (!url || !['http:', 'https:'].includes(url.protocol)) {
+          issue(name, 'must contain http(s) origins');
+        } else if (
+          env.NODE_ENV === 'production' &&
+          url.protocol === 'http:' &&
+          !LOCAL_HOSTS.has(url.hostname)
+        ) {
+          issue(name, 'must use https in production');
+        }
+      }
+    }
     if (env.NODE_ENV !== 'production') return;
     if (env.PASSWORD_RESET_DELIVERY === 'file')
       issue('PASSWORD_RESET_DELIVERY', 'file delivery is for development only');
@@ -61,12 +86,7 @@ const schema = z
     if (env.RATE_LIMIT_MULTIPLIER !== 1) issue('RATE_LIMIT_MULTIPLIER', 'must be 1 in production');
   });
 
-const origins = (value: string) =>
-  value
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean)
-    .map((origin) => new URL(origin).origin);
+const origins = (value: string) => originList(value).map((entry) => new URL(entry).origin);
 
 export class AppConfig {
   private constructor(

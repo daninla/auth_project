@@ -145,10 +145,13 @@ export class AuthService {
   private async reauthenticateWithPassword(auth: AuthContext, password: string): Promise<Date> {
     const user = await this.users.findById(auth.userId);
     const invalid = new AppError('INVALID_CREDENTIALS', {
-      status: 403,
+      confirmation: true,
       message: 'Incorrect password',
     });
-    if (!user || !(await this.hasher.verify(user.passwordHash, password))) throw invalid;
+    if (!user || !(await this.hasher.verify(user.passwordHash, password))) {
+      this.log.record('reauth_failed', { userId: auth.userId, sessionId: auth.sessionId });
+      throw invalid;
+    }
 
     return this.unitOfWork.run(async () => {
       const locked = await this.users.lock(user.id);
@@ -172,7 +175,10 @@ export class AuthService {
       await this.budget.reset(user);
       return this.sessions.recordReauth(session.id, 'TOTP');
     });
-    if (!until) throw new AppError('INVALID_CODE', { status: 403 });
+    if (!until) {
+      this.log.record('reauth_failed', { userId: auth.userId, sessionId: auth.sessionId });
+      throw new AppError('INVALID_CODE', { confirmation: true });
+    }
     return until;
   }
 }

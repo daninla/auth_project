@@ -22,10 +22,11 @@ import { AnonymousRateGuard, UserRateGuard } from './platform/http/rate-limit.js
 import { PlatformModule } from './platform/platform.module.js';
 
 const CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const FIRST_CLEANUP_MS = 60 * 1000;
 
 @Injectable()
 export class CleanupJob implements OnApplicationBootstrap, OnApplicationShutdown {
-  private timer?: NodeJS.Timeout;
+  private timers: NodeJS.Timeout[] = [];
 
   constructor(
     @Inject(SessionsService) private readonly sessions: SessionsService,
@@ -35,14 +36,16 @@ export class CleanupJob implements OnApplicationBootstrap, OnApplicationShutdown
   ) {}
 
   onApplicationBootstrap(): void {
-    this.timer = setInterval(() => {
+    const run = () => {
       this.run().catch(() => new Logger('Cleanup').error('Cleanup failed'));
-    }, CLEANUP_INTERVAL_MS);
-    this.timer.unref();
+    };
+    // The first run does not wait a day, so frequent restarts cannot starve the job.
+    this.timers = [setTimeout(run, FIRST_CLEANUP_MS), setInterval(run, CLEANUP_INTERVAL_MS)];
+    this.timers.forEach((timer) => timer.unref());
   }
 
   onApplicationShutdown(): void {
-    clearInterval(this.timer);
+    this.timers.forEach((timer) => clearTimeout(timer));
   }
 
   async run(): Promise<void> {

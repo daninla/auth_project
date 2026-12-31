@@ -8,10 +8,12 @@ export interface Argon2Params {
 }
 
 export class Argon2PasswordHasher extends PasswordHasher {
-  private dummy?: Promise<string>;
+  /** Computed up front so the first unknown email costs the same as any other. */
+  private readonly dummy: Promise<string>;
 
   constructor(private readonly params: Argon2Params) {
     super();
+    this.dummy = this.hash('dummy-password-for-timing');
   }
 
   hash(password: string): Promise<string> {
@@ -24,7 +26,6 @@ export class Argon2PasswordHasher extends PasswordHasher {
 
   /** Spends the same work as a real check so unknown accounts are not distinguishable. */
   async verifyDummy(password: string): Promise<false> {
-    this.dummy ??= this.hash('dummy-password-for-timing');
     await argon2.verify(await this.dummy, password);
     return false;
   }

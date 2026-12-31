@@ -19,7 +19,8 @@ export class CsrfGuard implements CanActivate {
     if (SAFE_METHODS.has(request.method)) return true;
 
     const origin = request.get('origin');
-    if (!origin || !this.config.webOrigins.includes(origin)) throw new AppError('CSRF_REJECTED');
+    const allowed = [...this.config.webOrigins, ...this.config.corsOrigins];
+    if (!origin || !allowed.includes(origin)) throw new AppError('CSRF_REJECTED');
 
     const usesCookie = this.reflector.getAllAndOverride<boolean>(COOKIE_ENDPOINT_KEY, [
       context.getHandler(),

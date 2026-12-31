@@ -35,11 +35,13 @@ export class PasswordService {
   async change(auth: AuthContext, input: ChangePasswordInput): Promise<IssuedSession> {
     const user = await this.users.findById(auth.userId);
     const invalid = new AppError('INVALID_CREDENTIALS', {
-      status: 403,
+      confirmation: true,
       message: 'Incorrect password',
     });
-    if (!user || !(await this.hasher.verify(user.passwordHash, input.currentPassword)))
+    if (!user || !(await this.hasher.verify(user.passwordHash, input.currentPassword))) {
+      this.log.record('password_change_failed', { userId: auth.userId, sessionId: auth.sessionId });
       throw invalid;
+    }
     if (input.newPassword === input.currentPassword) throw new AppError('PASSWORD_UNCHANGED');
     assertAcceptablePassword(input.newPassword, user.email, 'newPassword');
     const hash = await this.hasher.hash(input.newPassword);

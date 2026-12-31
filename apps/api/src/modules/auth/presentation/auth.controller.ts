@@ -52,6 +52,7 @@ export class AuthController {
   @Public()
   @CookieEndpoint()
   @RateLimit(
+    { limit: 30, windowSeconds: 60, by: 'ip' },
     { limit: 5, windowSeconds: 60, by: 'ip+email' },
     { limit: 30, windowSeconds: 3600, by: 'email' },
   )

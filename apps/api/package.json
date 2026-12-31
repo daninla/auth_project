@@ -11,8 +11,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node --env-file-if-exists=../../.env dist/main.js",
     "dev": "prisma generate --no-hints && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env dist/main.js",
+    "pretest": "prisma generate --no-hints",
     "test": "vitest run",
+    "pretest:unit": "prisma generate --no-hints",
     "test:unit": "vitest run --project unit",
+    "pretest:int": "prisma generate --no-hints",
     "test:int": "vitest run --project integration",
     "db:migrate": "prisma migrate deploy"
   },

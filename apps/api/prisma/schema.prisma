@@ -1,0 +1,152 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+  previewFeatures     = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RevokeReason {
+  LOGOUT
+  USER_REVOKED
+  LOGOUT_OTHERS
+  PASSWORD_CHANGE
+  PASSWORD_RESET
+  REFRESH_REUSE
+}
+
+enum ReauthMethod {
+  PASSWORD
+  TOTP
+}
+
+model User {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  email              String    @unique @db.VarChar(254)
+  passwordHash       String    @map("password_hash")
+  credentialVersion  Int       @default(0) @map("credential_version")
+  mfaFailedCount     Int       @default(0) @map("mfa_failed_count")
+  mfaWindowStartedAt DateTime? @map("mfa_window_started_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions    Session[]
+  twoFactor   TwoFactorAuth?
+  backupCodes BackupCode[]
+  resetTokens PasswordResetToken[]
+  challenges  LoginChallenge[]
+
+  @@map("users")
+}
+
+model Session {
+  id                String        @id @default(uuid(7)) @db.Uuid
+  userId            String        @map("user_id") @db.Uuid
+  deviceName        String?       @map("device_name") @db.VarChar(100)
+  browser           String?       @db.VarChar(100)
+  ipAddress         String?       @map("ip_address") @db.Inet
+  createdAt         DateTime      @map("created_at") @db.Timestamptz(3)
+  lastActivityAt    DateTime      @map("last_activity_at") @db.Timestamptz(3)
+  idleExpiresAt     DateTime      @map("idle_expires_at") @db.Timestamptz(3)
+  expiresAt         DateTime      @map("expires_at") @db.Timestamptz(3)
+  revokedAt         DateTime?     @map("revoked_at") @db.Timestamptz(3)
+  revokeReason      RevokeReason? @map("revoke_reason")
+  tokenVersion      Int           @default(0) @map("token_version")
+  reauthenticatedAt DateTime?     @map("reauthenticated_at") @db.Timestamptz(3)
+  reauthMethod      ReauthMethod? @map("reauth_method")
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokens RefreshToken[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId], map: "sessions_live_user_idx", where: raw("revoked_at IS NULL"))
+  @@index([revokedAt])
+  @@index([idleExpiresAt])
+  @@map("sessions")
+}
+
+model RefreshToken {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  sessionId    String    @map("session_id") @db.Uuid
+  tokenHash    Bytes     @unique @map("token_hash")
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt       DateTime? @map("used_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+  replacedById String?   @unique @map("replaced_by_id") @db.Uuid
+  createdAt    DateTime  @map("created_at") @db.Timestamptz(3)
+
+  session    Session       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  replacedBy RefreshToken? @relation("Rotation", fields: [replacedById], references: [id], onDelete: SetNull)
+  replaces   RefreshToken? @relation("Rotation")
+
+  @@index([sessionId])
+  @@unique([sessionId], map: "refresh_one_live_per_session", where: raw("used_at IS NULL AND revoked_at IS NULL"))
+  @@map("refresh_tokens")
+}
+
+model TwoFactorAuth {
+  id                     String    @id @default(uuid(7)) @db.Uuid
+  userId                 String    @unique @map("user_id") @db.Uuid
+  encryptedSecret        String?   @map("encrypted_secret")
+  pendingSecretEncrypted String?   @map("pending_secret_encrypted")
+  pendingExpiresAt       DateTime? @map("pending_expires_at") @db.Timestamptz(3)
+  pendingSessionId       String?   @map("pending_session_id") @db.Uuid
+  lastUsedTimeStep       BigInt?   @map("last_used_time_step")
+  enabledAt              DateTime? @map("enabled_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("two_factor_auth")
+}
+
+model BackupCode {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  codeHash  Bytes     @map("code_hash")
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, codeHash])
+  @@index([userId, usedAt])
+  @@map("backup_codes")
+}
+
+model PasswordResetToken {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  tokenHash     Bytes     @unique @map("token_hash")
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt        DateTime? @map("used_at") @db.Timestamptz(3)
+  invalidatedAt DateTime? @map("invalidated_at") @db.Timestamptz(3)
+  createdAt     DateTime  @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
+  @@unique([userId], map: "reset_one_live_per_user", where: raw("used_at IS NULL AND invalidated_at IS NULL"))
+  @@map("password_reset_tokens")
+}
+
+model LoginChallenge {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  tokenHash         Bytes     @unique @map("token_hash")
+  credentialVersion Int       @map("credential_version")
+  failedAttempts    Int       @default(0) @map("failed_attempts")
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt            DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt         DateTime  @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
+  @@map("login_challenges")
+}

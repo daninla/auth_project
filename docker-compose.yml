@@ -1,0 +1,19 @@
+name: auth-project
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: auth_local_only
+      POSTGRES_DB: auth_dev
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U auth -d auth_dev']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  pgdata:

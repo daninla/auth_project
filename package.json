@@ -1,0 +1,30 @@
+{
+  "name": "auth-project",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm --filter @auth/contracts build && pnpm -r typecheck",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "test": "pnpm --filter @auth/contracts build && pnpm -r test",
+    "test:unit": "pnpm --filter @auth/contracts build && pnpm --filter @auth/api test:unit",
+    "test:int": "pnpm --filter @auth/contracts build && pnpm --filter @auth/api test:int",
+    "test:web": "pnpm --filter @auth/contracts build && pnpm --filter @auth/web test",
+    "db:up": "docker compose up -d --wait postgres"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-boundaries": "^7.4.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0"
+  }
+}

@@ -1,11 +1,13 @@
 import 'reflect-metadata';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import type { Server } from 'node:http';
+import { ConsoleLogger } from '@nestjs/common';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { generateSync } from 'otplib';
+import pg from 'pg';
 import request, { type Response } from 'supertest';
 import { AppModule } from '../../src/app.module.js';
 import { Clock } from '../../src/common/clock.js';
@@ -47,7 +49,10 @@ export interface Account {
   cookie: string;
 }
 
-export async function createTestApp(overrides: Record<string, string> = {}) {
+export async function createTestApp(
+  overrides: Record<string, string> = {},
+  options: { logs?: boolean } = {},
+) {
   const outbox = await mkdtemp(join(tmpdir(), 'auth-outbox-'));
   const clock = new TestClock();
   const config = AppConfig.load(testEnv({ DEV_OUTBOX_DIR: outbox, ...overrides }));
@@ -56,8 +61,10 @@ export async function createTestApp(overrides: Record<string, string> = {}) {
   }).compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>({
     bodyParser: false,
-    logger: false,
+    ...(!options.logs && { logger: false as const }),
   });
+  // The testing module silences ordinary log levels.
+  if (options.logs) app.useLogger(new ConsoleLogger());
   setupApp(app, config);
   await app.listen(0);
   const server = app.getHttpServer() as Server;
@@ -148,7 +155,43 @@ export async function createTestApp(overrides: Record<string, string> = {}) {
     await rm(outbox, { recursive: true, force: true });
   };
 
+  /**
+   * Holds a row lock from a second connection so that concurrent requests pile up on it,
+   * then releases them together.
+   */
+  const contend = async (
+    lockSql: string,
+    params: unknown[],
+    requests: () => PromiseLike<Response>[],
+  ): Promise<Response[]> => {
+    const blocker = new pg.Client({ connectionString: TEST_DATABASE_URL });
+    await blocker.connect();
+    try {
+      await blocker.query('BEGIN');
+      await blocker.query(lockSql, params);
+      const calls = requests();
+      const results = Promise.all(calls.map((call) => Promise.resolve(call)));
+      for (let attempt = 0; ; attempt++) {
+        // Activity statistics are otherwise frozen for the length of the transaction.
+        await blocker.query('SELECT pg_stat_clear_snapshot()');
+        const { rows } = await blocker.query(
+          "SELECT count(*)::int AS waiting FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'",
+        );
+        if (rows[0].waiting >= calls.length) break;
+        if (attempt > 200) {
+          throw new Error(`Only ${rows[0].waiting} of ${calls.length} requests reached the lock`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+      await blocker.query('COMMIT');
+      return await results;
+    } finally {
+      await blocker.end();
+    }
+  };
+
   return {
+    contend,
     app,
     server,
     db,

@@ -1,4 +1,4 @@
-import { useRegister } from '@/services/auth';
+import { authService } from '@/services/auth';
 import { emailSchema, newPasswordSchema, PASSWORD_MIN_LENGTH } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -14,7 +14,7 @@ const formSchema = z
 type FormValues = z.infer<typeof formSchema>;
 
 export function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
-  const registration = useRegister(onRegistered);
+  const registration = authService.useRegister(onRegistered);
   const { register, handleSubmit, formState } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
   });

@@ -1,4 +1,4 @@
-import { useChangePassword } from '@/services/password';
+import { passwordService } from '@/services/password';
 import { newPasswordSchema, passwordSchema } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -18,7 +18,7 @@ const formSchema = z
 type FormValues = z.infer<typeof formSchema>;
 
 export function ChangePasswordForm() {
-  const change = useChangePassword();
+  const change = passwordService.useChange();
   const { register, handleSubmit, formState, reset } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
   });

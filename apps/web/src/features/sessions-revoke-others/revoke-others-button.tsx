@@ -1,8 +1,8 @@
-import { useRevokeOtherSessions } from '@/services/auth';
+import { authService } from '@/services/auth';
 import { Alert, Button, ErrorAlert } from '@/shared/ui';
 
 export function RevokeOtherSessionsButton() {
-  const revoke = useRevokeOtherSessions();
+  const revoke = authService.useLogoutOthers();
   return (
     <div className="space-y-2">
       <ErrorAlert error={revoke.error} />

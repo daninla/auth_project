@@ -1,4 +1,4 @@
-import { useResetPassword } from '@/services/password';
+import { passwordService } from '@/services/password';
 import { newPasswordSchema } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -14,7 +14,7 @@ const formSchema = z
 type FormValues = z.infer<typeof formSchema>;
 
 export function ResetPasswordForm({ token }: { token: string }) {
-  const reset = useResetPassword(token);
+  const reset = passwordService.useReset(token);
   const { register, handleSubmit, formState } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
   });

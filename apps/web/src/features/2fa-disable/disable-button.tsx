@@ -1,4 +1,4 @@
-import { useDisableTwoFactor } from '@/services/two-factor';
+import { twoFactorService } from '@/services/two-factor';
 import { Button, ErrorAlert } from '@/shared/ui';
 
 export function DisableTwoFactorButton({
@@ -6,7 +6,7 @@ export function DisableTwoFactorButton({
 }: {
   confirmIdentity: () => Promise<boolean>;
 }) {
-  const disable = useDisableTwoFactor();
+  const disable = twoFactorService.useDisable();
   return (
     <div className="space-y-2">
       <ErrorAlert error={disable.error} />

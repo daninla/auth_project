@@ -53,3 +53,8 @@ Update this file after each completed work unit: date, changes, tests run, unres
 - Owner's decision: all query and mutation hooks now live in `services/<name>/<name>.hooks.ts`; `entities/user` removed; query keys moved to `shared/constants.ts`. No behaviour change intended.
 - Updated CLAUDE.md, ARCH.md, the frontend skill and agent, and the lint rule.
 - Observed: typecheck, lint, build clean; web tests 12 passed; Playwright 5 passed.
+
+### 2026-12-31 — Hooks as service methods
+- Owner's decision: each service is a single object with requests and hooks (`passwordService.useChange()`); `*.hooks.ts` files removed.
+- Known trade-off: `react-hooks/rules-of-hooks` does not check calls through a lowercase object.
+- Observed: typecheck, lint, build clean; web tests 12 passed; Playwright 5 passed.

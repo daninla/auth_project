@@ -1,4 +1,4 @@
-import { useVerifyTwoFactor } from '@/services/auth';
+import { authService } from '@/services/auth';
 import { type VerifyTwoFactorInput, backupCodeSchema, totpCodeSchema } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
@@ -27,7 +27,7 @@ function CodeForm({
   challengeToken,
 }: {
   method: Method;
-  verify: ReturnType<typeof useVerifyTwoFactor>;
+  verify: ReturnType<typeof authService.useVerifyTwoFactor>;
   challengeToken: string;
 }) {
   const { register, handleSubmit, formState } = useForm<{ code: string }>({
@@ -57,7 +57,7 @@ function CodeForm({
 
 export function VerifyTwoFactorForm({ challengeToken, onExpired }: VerifyFormProps) {
   const [method, setMethod] = useState<Method>('totp');
-  const verify = useVerifyTwoFactor(onExpired);
+  const verify = authService.useVerifyTwoFactor(onExpired);
   const wrongCode = verify.error && toApiError(verify.error).code === 'INVALID_CODE';
 
   return (

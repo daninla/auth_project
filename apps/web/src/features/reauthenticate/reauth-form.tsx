@@ -1,4 +1,4 @@
-import { useReauthenticate } from '@/services/auth';
+import { authService } from '@/services/auth';
 import { useCallback, useState } from 'react';
 import { passwordSchema, totpCodeSchema } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -18,7 +18,7 @@ function ProofForm({
   reauth,
 }: {
   method: ReauthMethod;
-  reauth: ReturnType<typeof useReauthenticate>;
+  reauth: ReturnType<typeof authService.useReauthenticate>;
 }) {
   const { register, handleSubmit, formState } = useForm<{ value: string }>({
     resolver: zodResolver(SCHEMAS[method]),
@@ -88,7 +88,7 @@ export function ReauthForm({
   onConfirmed: () => void;
 }) {
   const [method, setMethod] = useState<ReauthMethod>(methods[0] ?? 'password');
-  const reauth = useReauthenticate(onConfirmed);
+  const reauth = authService.useReauthenticate(onConfirmed);
   const wrongCode = reauth.error && toApiError(reauth.error).code === 'INVALID_CODE';
   return (
     <div className="space-y-4">

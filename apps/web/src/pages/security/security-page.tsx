@@ -1,15 +1,15 @@
+import { userService } from '@/services/user';
 import { useState } from 'react';
 import { DisableTwoFactorButton } from '@/features/2fa-disable';
 import { TwoFactorSetup } from '@/features/2fa-setup';
 import { RegenerateBackupCodes } from '@/features/backup-codes-regenerate';
 import { ChangePasswordForm } from '@/features/password-change';
 import { useReauthPrompt } from '@/features/reauthenticate';
-import { useCurrentUser } from '@/services/user';
 import { Badge, Card, ErrorAlert, Loading } from '@/shared/ui';
 
 export function SecurityPage() {
   const [freshCodes, setFreshCodes] = useState(false);
-  const user = useCurrentUser();
+  const user = userService.useMe();
   const { confirmIdentity, dialog } = useReauthPrompt();
 
   if (user.isPending) return <Loading />;

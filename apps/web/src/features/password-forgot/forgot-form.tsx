@@ -1,11 +1,11 @@
-import { useForgotPassword } from '@/services/password';
+import { passwordService } from '@/services/password';
 import { forgotPasswordSchema, type ForgotPasswordInput } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Alert, Button, ErrorAlert, Field } from '@/shared/ui';
 
 export function ForgotPasswordForm() {
-  const forgot = useForgotPassword();
+  const forgot = passwordService.useForgot();
   const { register, handleSubmit, formState } = useForm<ForgotPasswordInput>({
     resolver: zodResolver(forgotPasswordSchema),
   });

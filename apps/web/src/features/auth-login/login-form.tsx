@@ -1,11 +1,11 @@
-import { useLogin } from '@/services/auth';
+import { authService } from '@/services/auth';
 import { type LoginInput, loginSchema } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Button, ErrorAlert, Field } from '@/shared/ui';
 
 export function LoginForm({ onChallenge }: { onChallenge: (challengeToken: string) => void }) {
-  const login = useLogin(onChallenge);
+  const login = authService.useLogin(onChallenge);
   const { register, handleSubmit, formState } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
   });

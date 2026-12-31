@@ -1,4 +1,4 @@
-import { useTwoFactorSetup } from '@/services/two-factor';
+import { twoFactorService } from '@/services/two-factor';
 import { confirmTwoFactorSchema, type ConfirmTwoFactorInput } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -51,7 +51,7 @@ function ConfirmForm({ pending, onSubmit, onCancel }: ConfirmFormProps) {
 }
 
 export function TwoFactorSetup({ enabled, confirmPassword, onCodesShown, children }: SetupProps) {
-  const { setup, confirm, reset } = useTwoFactorSetup();
+  const { setup, confirm, reset } = twoFactorService.useSetup();
 
   const shown = Boolean(confirm.data);
   useEffect(() => onCodesShown(shown), [shown, onCodesShown]);

@@ -1,11 +1,11 @@
+import { sessionService } from '@/services/session';
 import { RevokeSessionButton } from '@/features/session-revoke';
 import { RevokeOtherSessionsButton } from '@/features/sessions-revoke-others';
 import { SessionItem } from '@/entities/session';
-import { useSessions } from '@/services/session';
 import { Button, Card, ErrorAlert, Loading } from '@/shared/ui';
 
 export function SessionsPage() {
-  const sessions = useSessions();
+  const sessions = sessionService.useList();
   const items = sessions.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <div className="space-y-6">

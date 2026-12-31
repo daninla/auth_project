@@ -1,4 +1,4 @@
-import { useRegenerateBackupCodes } from '@/services/two-factor';
+import { twoFactorService } from '@/services/two-factor';
 import { BackupCodeList } from '@/entities/backup-code';
 import { Button, ErrorAlert } from '@/shared/ui';
 
@@ -7,7 +7,7 @@ export function RegenerateBackupCodes({
 }: {
   confirmIdentity: () => Promise<boolean>;
 }) {
-  const regenerate = useRegenerateBackupCodes();
+  const regenerate = twoFactorService.useRegenerateBackupCodes();
   if (regenerate.data)
     return <BackupCodeList codes={regenerate.data.backupCodes} onDone={regenerate.reset} />;
   return (

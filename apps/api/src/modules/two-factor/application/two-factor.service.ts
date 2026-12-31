@@ -1,5 +1,9 @@
 import type { SecretCipher, SecurityLog } from '../../../common/security/ports.js';
-import type { BackupCodesResponse, TwoFactorSetupResponse } from '@auth/contracts';
+import {
+  AUTH_METHOD,
+  type BackupCodesResponse,
+  type TwoFactorSetupResponse,
+} from '@auth/contracts';
 import { AppError } from '../../../common/app-error.js';
 import type { Clock } from '../../../common/clock.js';
 import type { AuthContext } from '../../../common/request-context.js';
@@ -13,7 +17,10 @@ import type { TwoFactorRepository } from './two-factor.repository.js';
 const BACKUP_CODE_COUNT = 10;
 const aad = (userId: string) => `${userId}:totp-secret`;
 
-export type SecondFactor = { method: 'totp' | 'backup_code'; code: string };
+export type SecondFactor = {
+  method: typeof AUTH_METHOD.TOTP | typeof AUTH_METHOD.BACKUP_CODE;
+  code: string;
+};
 
 export class TwoFactorService {
   constructor(
@@ -48,7 +55,7 @@ export class TwoFactorService {
   async consumeFactor(userId: string, factor: SecondFactor): Promise<boolean> {
     const record = await this.repository.lock(userId);
     if (!record?.enabledAt || !record.encryptedSecret) return false;
-    if (factor.method === 'backup_code') {
+    if (factor.method === AUTH_METHOD.BACKUP_CODE) {
       return this.repository.consumeBackupCode(userId, sha256(factor.code), this.clock.now());
     }
     const secret = this.cipher.decrypt(record.encryptedSecret, aad(userId));

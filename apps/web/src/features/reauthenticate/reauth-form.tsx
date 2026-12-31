@@ -1,7 +1,12 @@
 import { useAction } from '@/shared/lib';
 import { authService } from '@/services/auth';
 import { useCallback, useState } from 'react';
-import { type ReauthenticateInput, passwordSchema, totpCodeSchema } from '@auth/contracts';
+import {
+  AUTH_METHOD,
+  type ReauthenticateInput,
+  passwordSchema,
+  totpCodeSchema,
+} from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -10,8 +15,8 @@ import { toApiError } from '@/shared/api';
 import type { ConfirmIdentity, ReauthMethod } from './constants';
 
 const SCHEMAS = {
-  password: z.object({ value: passwordSchema }),
-  totp: z.object({ value: totpCodeSchema }),
+  [AUTH_METHOD.PASSWORD]: z.object({ value: passwordSchema }),
+  [AUTH_METHOD.TOTP]: z.object({ value: totpCodeSchema }),
 };
 
 function ProofForm({
@@ -27,13 +32,15 @@ function ProofForm({
     resolver: zodResolver(SCHEMAS[method]),
     defaultValues: { value: '' },
   });
-  const isPassword = method === 'password';
+  const isPassword = method === AUTH_METHOD.PASSWORD;
   return (
     <form
       noValidate
       className="space-y-4"
       onSubmit={handleSubmit(({ value }) =>
-        onSubmit(method === 'password' ? { method, password: value } : { method, code: value }),
+        onSubmit(
+          method === AUTH_METHOD.PASSWORD ? { method, password: value } : { method, code: value },
+        ),
       )}
     >
       <Field
@@ -88,7 +95,7 @@ export function ReauthForm({
   methods: ReauthMethod[];
   onConfirmed: () => void;
 }) {
-  const [method, setMethod] = useState<ReauthMethod>(methods[0] ?? 'password');
+  const [method, setMethod] = useState<ReauthMethod>(methods[0] ?? AUTH_METHOD.PASSWORD);
   const reauth = useAction();
   const submit = (input: ReauthenticateInput) =>
     reauth.run(async () => {
@@ -108,11 +115,11 @@ export function ReauthForm({
           variant="ghost"
           className="w-full"
           onClick={() => {
-            setMethod(method === 'password' ? 'totp' : 'password');
+            setMethod(method === AUTH_METHOD.PASSWORD ? AUTH_METHOD.TOTP : AUTH_METHOD.PASSWORD);
             reauth.reset();
           }}
         >
-          {method === 'password' ? 'Use an authentication code' : 'Use your password'}
+          {method === AUTH_METHOD.PASSWORD ? 'Use an authentication code' : 'Use your password'}
         </Button>
       )}
     </div>

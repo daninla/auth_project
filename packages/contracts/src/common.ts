@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+/** How a user proves who they are; the `method` field of 2FA and re-authentication requests. */
+export const AUTH_METHOD = {
+  PASSWORD: 'password',
+  TOTP: 'totp',
+  BACKUP_CODE: 'backup_code',
+} as const;
+
 export const PASSWORD_MIN_LENGTH = 12;
 export const PASSWORD_MAX_LENGTH = 128;
 

@@ -1,3 +1,4 @@
+import { AUTH_METHOD } from '@auth/contracts';
 import { userService } from '@/services/user';
 import { useState } from 'react';
 import { DisableTwoFactorButton } from '@/features/2fa-disable';
@@ -15,7 +16,7 @@ export function SecurityPage() {
   if (user.isPending) return <Loading />;
   if (!user.data) return <ErrorAlert error={user.error} />;
   const { twoFactorEnabled, backupCodesRemaining, email } = user.data;
-  const confirmEither = () => confirmIdentity(['password', 'totp']);
+  const confirmEither = () => confirmIdentity([AUTH_METHOD.PASSWORD, AUTH_METHOD.TOTP]);
 
   return (
     <div className="space-y-6">
@@ -29,7 +30,7 @@ export function SecurityPage() {
         </div>
         <TwoFactorSetup
           enabled={twoFactorEnabled}
-          confirmPassword={() => confirmIdentity(['password'])}
+          confirmPassword={() => confirmIdentity([AUTH_METHOD.PASSWORD])}
           onCodesShown={setFreshCodes}
         >
           <DisableTwoFactorButton confirmIdentity={confirmEither} />

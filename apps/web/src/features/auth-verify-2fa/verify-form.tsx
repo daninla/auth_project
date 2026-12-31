@@ -1,6 +1,11 @@
 import { useAction } from '@/shared/lib';
 import { authService } from '@/services/auth';
-import { type VerifyTwoFactorInput, backupCodeSchema, totpCodeSchema } from '@auth/contracts';
+import {
+  AUTH_METHOD,
+  type VerifyTwoFactorInput,
+  backupCodeSchema,
+  totpCodeSchema,
+} from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -17,8 +22,8 @@ interface VerifyFormProps {
 }
 
 const SCHEMAS = {
-  totp: z.object({ code: totpCodeSchema }),
-  backup_code: z.object({ code: backupCodeSchema }),
+  [AUTH_METHOD.TOTP]: z.object({ code: totpCodeSchema }),
+  [AUTH_METHOD.BACKUP_CODE]: z.object({ code: backupCodeSchema }),
 };
 
 /** Remounted per method, so each has its own schema and empty value. */
@@ -38,9 +43,9 @@ function CodeForm({
   return (
     <form noValidate className="space-y-4" onSubmit={handleSubmit(({ code }) => onSubmit(code))}>
       <Field
-        label={method === 'totp' ? 'Authentication code' : 'Backup code'}
+        label={method === AUTH_METHOD.TOTP ? 'Authentication code' : 'Backup code'}
         autoComplete="one-time-code"
-        inputMode={method === 'totp' ? 'numeric' : 'text'}
+        inputMode={method === AUTH_METHOD.TOTP ? 'numeric' : 'text'}
         autoFocus
         error={formState.errors.code?.message}
         {...register('code')}
@@ -53,7 +58,7 @@ function CodeForm({
 }
 
 export function VerifyTwoFactorForm({ challengeToken, onExpired }: VerifyFormProps) {
-  const [method, setMethod] = useState<Method>('totp');
+  const [method, setMethod] = useState<Method>(AUTH_METHOD.TOTP);
   const verify = useAction();
   const submit = (code: string) =>
     verify.run(async () => {
@@ -70,7 +75,7 @@ export function VerifyTwoFactorForm({ challengeToken, onExpired }: VerifyFormPro
   return (
     <div className="space-y-4">
       <ErrorAlert error={verify.error} />
-      {wrongCode && method === 'totp' && (
+      {wrongCode && method === AUTH_METHOD.TOTP && (
         <Alert>A code works only once. If you just used it, wait for the next one.</Alert>
       )}
       <CodeForm key={method} method={method} pending={verify.pending} onSubmit={submit} />
@@ -78,11 +83,11 @@ export function VerifyTwoFactorForm({ challengeToken, onExpired }: VerifyFormPro
         variant="ghost"
         className="w-full"
         onClick={() => {
-          setMethod(method === 'totp' ? 'backup_code' : 'totp');
+          setMethod(method === AUTH_METHOD.TOTP ? AUTH_METHOD.BACKUP_CODE : AUTH_METHOD.TOTP);
           verify.reset();
         }}
       >
-        {method === 'totp' ? 'Use a backup code' : 'Use the authenticator app'}
+        {method === AUTH_METHOD.TOTP ? 'Use a backup code' : 'Use the authenticator app'}
       </Button>
     </div>
   );

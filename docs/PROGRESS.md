@@ -62,3 +62,7 @@ Update this file after each completed work unit: date, changes, tests run, unres
 ### 2026-12-31 — Direct service calls
 - Owner's decision: components call `await xxxService.method()`; mutation hooks removed, side effects moved into the methods, pending/error in `useAction`. Reads stay as query hooks. Login tests now fake the transport instead of the service.
 - Observed: typecheck, lint, build clean; web tests 12 passed; Playwright 5 passed.
+
+### 2026-12-31 — Auth method constants
+- `AUTH_METHOD` in `packages/contracts` replaces the `password`/`totp`/`backup_code` literals in API and web. Wire values unchanged.
+- Observed: typecheck, lint, build clean; API 99 and web 12 tests passed; Playwright 5 passed.

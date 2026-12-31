@@ -1,10 +1,11 @@
 import type { PasswordHasher, SecurityLog } from '../../../common/security/ports.js';
-import type {
-  LoginInput,
-  ReauthenticateInput,
-  RegisterInput,
-  RegisterResponse,
-  VerifyTwoFactorInput,
+import {
+  AUTH_METHOD,
+  type LoginInput,
+  type ReauthenticateInput,
+  type RegisterInput,
+  type RegisterResponse,
+  type VerifyTwoFactorInput,
 } from '@auth/contracts';
 import { AppError } from '../../../common/app-error.js';
 import type { Clock } from '../../../common/clock.js';
@@ -133,7 +134,7 @@ export class AuthService {
   }
 
   async reauthenticate(auth: AuthContext, input: ReauthenticateInput): Promise<Date> {
-    return input.method === 'password'
+    return input.method === AUTH_METHOD.PASSWORD
       ? this.reauthenticateWithPassword(auth, input.password)
       : this.reauthenticateWithTotp(auth, input.code);
   }
@@ -168,7 +169,7 @@ export class AuthService {
       const session = await this.sessions.lockCurrent(auth);
       if (!(await this.twoFactor.isEnabled(user.id))) throw new AppError('TWO_FACTOR_NOT_ENABLED');
       this.budget.assertAvailable(user);
-      if (!(await this.twoFactor.consumeFactor(user.id, { method: 'totp', code }))) {
+      if (!(await this.twoFactor.consumeFactor(user.id, { method: AUTH_METHOD.TOTP, code }))) {
         await this.budget.recordFailure(user);
         return null;
       }

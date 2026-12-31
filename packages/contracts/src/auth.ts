@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  AUTH_METHOD,
   backupCodeSchema,
   emailSchema,
   newPasswordSchema,
@@ -14,19 +15,19 @@ export const loginSchema = z.strictObject({ email: emailSchema, password: passwo
 export const verifyTwoFactorSchema = z.discriminatedUnion('method', [
   z.strictObject({
     challengeToken: opaqueTokenSchema,
-    method: z.literal('totp'),
+    method: z.literal(AUTH_METHOD.TOTP),
     code: totpCodeSchema,
   }),
   z.strictObject({
     challengeToken: opaqueTokenSchema,
-    method: z.literal('backup_code'),
+    method: z.literal(AUTH_METHOD.BACKUP_CODE),
     code: backupCodeSchema,
   }),
 ]);
 
 export const reauthenticateSchema = z.discriminatedUnion('method', [
-  z.strictObject({ method: z.literal('password'), password: passwordSchema }),
-  z.strictObject({ method: z.literal('totp'), code: totpCodeSchema }),
+  z.strictObject({ method: z.literal(AUTH_METHOD.PASSWORD), password: passwordSchema }),
+  z.strictObject({ method: z.literal(AUTH_METHOD.TOTP), code: totpCodeSchema }),
 ]);
 
 export type RegisterInput = z.infer<typeof registerSchema>;

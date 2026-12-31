@@ -51,4 +51,5 @@ Deployment is not set up. To deploy:
 - Losing both the authenticator and all backup codes has no recovery path.
 - No email verification; registration reveals whether an address is taken.
 - Refresh reuse is strict: if a rotation response is lost, the user has to sign in again.
-- TOTP secrets can be re-encrypted only lazily; there is no bulk key rotation command.
+- Stored TOTP secrets are never re-encrypted: after changing `TOTP_ACTIVE_KEY_ID`, keep the old keys in
+  `TOTP_ENCRYPTION_KEYS`.

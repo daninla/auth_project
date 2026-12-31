@@ -1,6 +1,6 @@
 # Database Design — PostgreSQL + Prisma
 
-Status: proposed, awaiting approval. IDs are UUIDv7; timestamps are `timestamptz(3)`; table and column names are snake_case.
+Status: approved 2026-12-31 and implemented. IDs are UUIDv7; timestamps are `timestamptz(3)`; table and column names are snake_case.
 
 ## 1. Tables
 

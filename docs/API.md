@@ -1,6 +1,6 @@
 # API Contract — REST `/api/v1`
 
-Status: proposed, awaiting approval; frozen once approved. Zod schemas in `packages/contracts` implement it; OpenAPI must match.
+Status: approved 2026-12-31 and implemented; change it together with the code. Zod schemas in `packages/contracts` implement it; OpenAPI must match.
 
 ## 1. Conventions
 - JSON, strict objects (unknown keys rejected). Sensitive responses send `Cache-Control: no-store`.

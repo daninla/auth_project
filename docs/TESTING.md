@@ -9,15 +9,16 @@
 ## 2. Infrastructure
 - Compose PostgreSQL with separate dev, test and e2e databases. Global setup recreates and migrates the test database; integration files run serially and use unique accounts; setup refuses a database whose name lacks `_test`.
 - Fresh app per test file (resets the in-memory throttler).
-- `Clock` port with `TestClock.advance()`; no global fake timers around the database. Throttler windows are configured small instead.
+- `Clock` port with `TestClock.advance()`; no global fake timers around the database. Rate limits use the same clock; most suites raise them with `RATE_LIMIT_MULTIPLIER`.
 - TOTP codes come from an independent library; the helper never reuses a consumed step.
 - Reset tokens are read from a per-run dev outbox; the TOTP secret is read from the setup screen. No test backdoors in production code.
-- Phase 1 smoke test proves Nest DI works under Vitest 5 (fallback `unplugin-swc`).
+- Nest decorator metadata under Vitest comes from `unplugin-swc`.
 
 ## 3. Concurrency
-Fire parallel requests against a listening server with a pool ≥10. Force contention by holding `SELECT ... FOR UPDATE` on the target row from a second client, then release. Assert both responses and final rows; repeat unforced runs.
+Requests are sent in parallel against a listening server. In `test/integration/races.test.ts` contention is forced by holding a row lock from a second connection until every request is waiting on it.
 
-Cases: refresh vs refresh; TOTP step; backup code; reset token; challenge; password change/reset vs login, 2FA verify and refresh; parallel wrong codes never exceed the budget; double regenerate never yields 20 codes.
+- Forced: password change vs refresh of the same session; one challenge, one backup code and one reset token submitted concurrently; two backup code regenerations.
+- Unforced (`Promise.all`): password reset vs sign-in and refresh, and the cases in the other integration suites.
 
 ## 4. Acceptance traceability (SPEC §6)
 | # | Criterion | Level | Test |

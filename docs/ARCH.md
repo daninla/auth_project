@@ -1,6 +1,6 @@
 # Architecture — Secure Authentication System
 
-Status: proposed, awaiting approval. Decision details: security in `SECURITY.md`, contracts in `API.md`, persistence in `DATABASE.md`.
+Status: approved 2026-12-31 and implemented. Decision details: security in `SECURITY.md`, contracts in `API.md`, persistence in `DATABASE.md`.
 
 ## 1. Style
 Modular Monolith with pragmatic Clean Architecture boundaries. One deployable NestJS backend. No microservices, queues or Redis.
@@ -17,7 +17,7 @@ Checked against the npm registry on the planning date; exact versions are locked
 | Frontend | React 19, Vite 8, React Router 8, Tailwind 4, shadcn/ui, TanStack Query 5, Axios, React Hook Form |
 | Tests | Vitest 5, Supertest, React Testing Library, Playwright |
 
-Unverified until the Phase 1 smoke tests: Nest DI decorator metadata under Vitest 5 (fallback `unplugin-swc`), Prisma partial indexes without migration drift (fallback raw SQL).
+Vitest compiles the API with `unplugin-swc` for Nest decorator metadata. Partial indexes use the Prisma `partialIndexes` preview; CHECK constraints are raw SQL in the migration.
 
 ## 3. Repository layout
 ```
@@ -75,7 +75,7 @@ shared/    api, ui, lib, constants.ts
 - Query hooks live in entities (`useCurrentUser`, `useSessions`); mutation hooks in the owning feature.
 - Features do not import each other; pages compose `reauthenticate` with sensitive actions.
 - Segments that own constants have `constants.ts`; global ones live in `shared/constants.ts`.
-- Boundaries are lint-enforced (`eslint-plugin-boundaries`, fallback `no-restricted-imports`); verified with a deliberately bad import.
+- Boundaries are lint-enforced with `no-restricted-imports`; verified with a deliberately bad import.
 
 ### Routes
 Guest: `/login` (includes the 2FA step), `/register`, `/forgot-password`. Public: `/reset-password`. Protected: `/settings/security`, `/settings/sessions`; `/` redirects to security.

@@ -120,7 +120,7 @@ Build a full-stack authentication and account-security application demonstrating
 - Rate limits and generic recovery responses are verified.
 - UI exposes active and revoked session history.
 
-## 7. Design decisions (proposed, awaiting approval)
+## 7. Design decisions (approved 2026-12-31)
 | Topic | Decision | Detail |
 |---|---|---|
 | TTLs | access 10 min, refresh idle 7 d / absolute 30 d, challenge 5 min, reset 30 min | SECURITY §1 |

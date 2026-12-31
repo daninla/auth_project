@@ -1,6 +1,6 @@
 # Security Design
 
-Status: proposed, awaiting approval.
+Status: approved 2026-12-31 and implemented.
 
 ## 1. Lifetimes
 | Item | Value |
@@ -55,7 +55,7 @@ Backup codes are never accepted for re-auth. The method is stored, so a TOTP re-
 CLAUDE.md forbids logging reset URLs, so delivery writes one file per message to a gitignored `.dev-outbox/`. `PASSWORD_RESET_DELIVERY=file` is allowed only when `NODE_ENV` is explicitly `development` or `test`; otherwise startup fails. `NODE_ENV` is required. With `none` (the only production option) no message is sent: production email is out of scope.
 
 ## 8. Logging and errors
-Security events (login success/failure, challenge failure, refresh reuse, revocation, password change/reset, 2FA changes) carry ids, IP and request id only. Logger redacts Authorization, Cookie, Set-Cookie and body secrets. No stack traces in responses.
+Security events (login success/failure, challenge failure, refresh reuse, revocation, password change/reset, 2FA changes) are logged with user/session ids, the request id and, for registration and sign-in events, the client IP. Request headers and bodies are never logged, so there is nothing to redact; a test checks that secrets do not reach the output. No stack traces in responses.
 
 ## 9. Accepted trade-offs
 - Registration returns 409 for a taken email (enumeration), limited by rate; without email verification it cannot be hidden. Forgot-password timing is therefore not equalised.

@@ -5,7 +5,6 @@ import type { AuthContext, ClientInfo } from '../../common/request-context.js';
 export type AppRequest = Request & { auth?: AuthContext; requestId?: string };
 
 export const PUBLIC_KEY = 'auth:public';
-/** Skips the access-token guard. */
 export const Public = () => SetMetadata(PUBLIC_KEY, true);
 
 export const COOKIE_ENDPOINT_KEY = 'auth:cookie';

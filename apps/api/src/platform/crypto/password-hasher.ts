@@ -24,7 +24,6 @@ export class Argon2PasswordHasher extends PasswordHasher {
     return argon2.verify(hash, password);
   }
 
-  /** Spends the same work as a real check so unknown accounts are not distinguishable. */
   async verifyDummy(password: string): Promise<false> {
     await argon2.verify(await this.dummy, password);
     return false;

@@ -23,7 +23,6 @@ export function Alert({
   );
 }
 
-/** Shows the server's message and field details for a failed request. */
 export function ErrorAlert({ error }: { error: unknown }) {
   if (!error) return null;
   const { message, details } = toApiError(error);

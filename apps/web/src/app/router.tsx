@@ -11,7 +11,6 @@ import { ROUTES } from '@/shared/constants';
 import { cn } from '@/shared/lib';
 import { Alert, Button, Loading } from '@/shared/ui';
 
-/** Renders the branch only when the auth status matches; redirects otherwise. */
 function Guard({ require }: { require: 'authenticated' | 'anonymous' }) {
   const status = useAuthStatus();
   if (status === 'unknown') return <Loading />;

@@ -12,7 +12,6 @@ import type {
 import { authState, http, queryClient, withAuthLock } from '@/shared/api';
 import { SESSIONS_KEY } from '@/shared/constants';
 
-/** Drops the previous account's cache and tells the other tabs. */
 function signedIn(accessToken: string) {
   queryClient.clear();
   authState.authenticated(accessToken);

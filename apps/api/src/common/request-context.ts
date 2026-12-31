@@ -1,4 +1,3 @@
-/** Identity established by the access guard. */
 export interface AuthContext {
   userId: string;
   sessionId: string;

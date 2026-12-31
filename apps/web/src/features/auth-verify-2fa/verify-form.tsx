@@ -17,7 +17,6 @@ type Method = VerifyTwoFactorInput['method'];
 
 interface VerifyFormProps {
   challengeToken: string;
-  /** Called when the challenge can no longer be used. */
   onExpired: (message: string) => void;
 }
 

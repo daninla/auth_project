@@ -15,11 +15,9 @@ import { toApiError } from '@/shared/api';
 
 interface SetupProps {
   enabled: boolean;
-  /** Resolves true once the password has been confirmed. */
   confirmPassword: () => Promise<boolean>;
   /** Lets the page hide actions that would invalidate the codes on screen. */
   onCodesShown: (shown: boolean) => void;
-  /** Management actions, shown once 2FA is on and the codes are saved. */
   children?: ReactNode;
 }
 

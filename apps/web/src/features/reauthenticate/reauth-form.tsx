@@ -64,7 +64,6 @@ interface Pending {
   resolve: (confirmed: boolean) => void;
 }
 
-/** Lets a page ask for identity confirmation before handing control back to an action. */
 export function useReauthPrompt() {
   const [pending, setPending] = useState<Pending | null>(null);
   const confirmIdentity: ConfirmIdentity = useCallback(

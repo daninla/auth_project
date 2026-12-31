@@ -44,7 +44,6 @@ export function refreshSession(): Promise<void> {
   return inFlight;
 }
 
-/** Restores the session after a page load. */
 export async function bootstrapSession(): Promise<void> {
   try {
     await refreshSession();

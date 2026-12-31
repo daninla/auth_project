@@ -1,0 +1,38 @@
+import { DisableTwoFactorButton } from '@/features/2fa-disable';
+import { TwoFactorSetup } from '@/features/2fa-setup';
+import { RegenerateBackupCodes } from '@/features/backup-codes-regenerate';
+import { ChangePasswordForm } from '@/features/password-change';
+import { useReauthPrompt } from '@/features/reauthenticate';
+import { useCurrentUser } from '@/entities/user';
+import { Badge, Card, ErrorAlert, Loading } from '@/shared/ui';
+
+export function SecurityPage() {
+  const user = useCurrentUser();
+  const { confirmIdentity, dialog } = useReauthPrompt();
+
+  if (user.isPending) return <Loading />;
+  if (!user.data) return <ErrorAlert error={user.error} />;
+  const { twoFactorEnabled, backupCodesRemaining, email } = user.data;
+  const confirmEither = () => confirmIdentity(['password', 'totp']);
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">Security</h1>
+      <p className="text-sm text-slate-500">Signed in as {email}</p>
+      <Card title="Two-factor authentication">
+        <Badge tone={twoFactorEnabled ? 'success' : 'info'}>{twoFactorEnabled ? 'Enabled' : 'Disabled'}</Badge>
+        <TwoFactorSetup enabled={twoFactorEnabled} confirmPassword={() => confirmIdentity(['password'])} />
+        {twoFactorEnabled && <DisableTwoFactorButton confirmIdentity={confirmEither} />}
+      </Card>
+      {twoFactorEnabled && (
+        <Card title="Backup codes" description={`${backupCodesRemaining} unused codes left`}>
+          <RegenerateBackupCodes confirmIdentity={confirmEither} />
+        </Card>
+      )}
+      <Card title="Change password" description="Changing it signs out your other devices.">
+        <ChangePasswordForm />
+      </Card>
+      {dialog}
+    </div>
+  );
+}

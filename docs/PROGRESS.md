@@ -1,6 +1,6 @@
 # Progress
 
-Status: implemented and tested. Not done: independent `security-reviewer` and `reviewer` passes (PLAN phases 8–9).
+Status: implemented, tested and independently reviewed (no critical or high findings).
 
 ## Completed
 - [x] Planning baseline (scope, architecture, stack, data model, API, security, testing, phases)
@@ -9,10 +9,16 @@ Status: implemented and tested. Not done: independent `security-reviewer` and `r
 - [x] Phases 1–6: workspace, contracts, database, backend API
 - [x] Phase 7: frontend
 - [x] Phase 8: E2E; self-review of security points
-- [ ] Phase 8: independent security review
-- [ ] Phase 9: independent final review (README and clean-clone gates are done)
+- [x] Phase 8: independent security review
+- [x] Phase 9: independent final review
 
 ## Log
+### 2026-12-31 — Independent reviews
+- `security-reviewer` and `reviewer`, read-only: 0 critical, 0 high, 3 medium, the rest low or informational.
+- Fixed: per-IP login limit and predictable passwords; expired sessions rewritten as revoked; origin and TTL validation; IPv6 and unbounded rate-limit keys; token version under lock; failed re-auth logging; first cleanup run; HTTP status codes in the application layer; CORS origins vs CSRF guard; stale backup codes on screen; request timeout; OpenAPI gaps; test claims in TESTING.md.
+- Observed on a fresh clone: lint and typecheck clean; API 98 tests, web 11, Playwright 5/5; `pnpm audit --prod` clean. The fixes themselves have not been re-reviewed.
+- Left as is: no escalating 2FA lockout; no `__Host-` cookie prefix; password list is not a breached-password corpus; enabling 2FA does not revoke other sessions (owner decision, SECURITY §3); a reset link for another account signs this browser out without ending its server session; a 401 retry uses the current tab's token after an account switch; relative cross-slice imports and backend module entry points are not lint-enforced; some web forms have no component tests.
+
 ### 2026-12-31 — Frontend, E2E, fixes
 - React client (FSD, shadcn/ui, React Hook Form + Zod, query hooks), Playwright flows, README.
 - Fixed: deadlock when revoking the current session with an expired access token; re-authentication cleared on other sessions; CSP violation from Zod code generation; application code depending on platform adapters.

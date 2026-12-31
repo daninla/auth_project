@@ -24,6 +24,10 @@ describe('configuration', () => {
     ['short signing secret', { JWT_SECRET: 'short' }],
     ['unknown active key', { TOTP_ACTIVE_KEY_ID: 'other' }],
     ['weak password hashing', { ARGON2_MEMORY_KIB: '1024' }],
+    ['origin without a scheme', { WEB_ORIGIN: 'app.example:443' }],
+    ['empty origin list', { WEB_ORIGIN: ',' }],
+    ['plain http origin', { WEB_ORIGIN: 'http://app.example' }],
+    ['excessive token lifetime', { ACCESS_TOKEN_TTL_SECONDS: '86400' }],
   ])('rejects %s', (_, override) => {
     expect(() => AppConfig.load({ ...base, ...override })).toThrow('Invalid configuration');
   });

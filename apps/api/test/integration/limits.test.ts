@@ -17,6 +17,13 @@ describe('rate limits', () => {
     await attempt().expect(401);
   });
 
+  it('limits sign-in attempts per address across many accounts', async () => {
+    t.clock.advance(3600);
+    const attempt = () => t.post('/auth/login', { email: t.newEmail(), password: PASSWORD });
+    for (let i = 0; i < 30; i++) await attempt().expect(401);
+    await attempt().expect(429);
+  });
+
   it('limits recovery requests per email', async () => {
     const email = t.newEmail();
     for (let i = 0; i < 3; i++) await t.post('/password/forgot', { email }).expect(202);

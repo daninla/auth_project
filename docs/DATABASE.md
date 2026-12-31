@@ -96,7 +96,7 @@ CHECK constraints are raw SQL in migrations. Partial indexes use Prisma's `parti
 Challenges are invalidated by the credential_version check, so `account` never writes `auth` tables.
 
 ## 5. Retention and cleanup
-In-process daily job, batches of 1000, each module cleaning its own rows:
+In-process job, one minute after start and then daily; each module cleans its own rows (sessions in batches of 1000):
 - sessions revoked or expired more than 90 days ago (tokens cascade). Used refresh tokens are kept as long as their session so reuse stays detectable.
 - reset tokens and login challenges 7 days after expiry.
 

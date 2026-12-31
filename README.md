@@ -47,6 +47,9 @@ Deployment is not set up. To deploy:
 
 ## Known limitations
 - Rate limits are kept in memory: one API instance only, reset on restart.
+- The common-password check is small and pattern-based, not a breached-password list.
+- 2FA guessing is capped at a fixed 10 failures per 15 minutes, without escalating lockout or user notice.
+- The refresh cookie has no `__Host-` prefix: do not host untrusted content on sibling subdomains.
 - No email delivery, so password recovery does not work in production yet.
 - Losing both the authenticator and all backup codes has no recovery path.
 - No email verification; registration reveals whether an address is taken.

@@ -17,7 +17,7 @@ Configurable; defaults above are validated at startup.
 
 ## 2. Credentials
 - Passwords: Argon2id, m=19456 KiB, t=2, p=1 (OWASP minimum), tunable upwards only; rehash on login when parameters change.
-- Policy: 12–128 characters, no composition rules, common-password blocklist, not equal to the email.
+- Policy: 12–128 characters, no composition rules, a short common-password blocklist plus rejection of predictable patterns (repeats, sequences, keyboard rows, common word with digits), not equal to the email. This is not a breached-password corpus; adding one is open work.
 - Opaque tokens (refresh, reset, challenge): 32 random bytes, base64url; stored as SHA-256.
 - Backup codes: 10 codes, 16 base32 characters (80 bits), stored as SHA-256.
 - TOTP: SHA-1, 6 digits, 30 s, window ±1. Secret encrypted with AES-256-GCM, random 96-bit IV, AAD = `userId:totp-secret`, envelope `v1:keyId:iv:tag:ciphertext`. Keyring and active key id from the environment; rotation = add key, switch active, old keys stay readable.

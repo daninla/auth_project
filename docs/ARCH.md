@@ -23,7 +23,7 @@ Vitest compiles the API with `unplugin-swc` for Nest decorator metadata. Partial
 ```
 apps/api/            NestJS
 apps/web/            React SPA
-packages/contracts/  Zod request/response schemas and error codes (ESM build)
+packages/contracts/  Zod request schemas, response types and error codes (ESM build)
 docker-compose.yml   PostgreSQL
 pnpm-workspace.yaml
 ```
@@ -47,7 +47,7 @@ This replaces the earlier seven-module sketch: BackupCodes is merged into `two-f
 
 ## 5. Layer responsibilities
 - Presentation: controllers, pipes, guards, HTTP mapping.
-- Application: use cases, orchestration, transaction boundaries, ports. Plain classes wired with `useFactory` and symbol tokens.
+- Application: use cases, orchestration, transaction boundaries, ports. Plain classes wired with `useFactory`; abstract classes serve as injection tokens.
 - Domain: invariants and types; no NestJS/Prisma/HTTP.
 - Infrastructure: Prisma repositories, JWT/crypto adapters.
 

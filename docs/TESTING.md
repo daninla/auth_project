@@ -1,9 +1,9 @@
 # Testing Strategy
 
 ## 1. Levels
-- Unit (Vitest): password policy, token/crypto/TOTP helpers (RFC 6238 vectors), domain rules.
+- Unit (Vitest): token, crypto and TOTP helpers (RFC 6238 vectors), configuration. Password policy and domain rules are covered through integration tests only.
 - Integration (Vitest + Supertest, real PostgreSQL): every endpoint, ownership, expiry, rate limits.
-- Frontend (Vitest + RTL): forms, loading/error/success/empty states, 2FA, sessions, single-flight refresh, password change with an expired access token (no lock deadlock). Mock the service boundary.
+- Frontend (Vitest + RTL): sign-in with 2FA, sessions page states, single-flight refresh and lock deadlocks. Register, password and 2FA management forms are covered by E2E or not at all (disable, regenerate).
 - E2E (Playwright): critical flows, cross-tab refresh with two pages in one context.
 
 ## 2. Infrastructure
@@ -23,20 +23,20 @@ Requests are sent in parallel against a listening server. In `test/integration/r
 ## 4. Acceptance traceability (SPEC §6)
 | # | Criterion | Level | Test |
 |---|---|---|---|
-| 1 | duplicate email | U,I | case/space variants → 409; parallel register → one row |
+| 1 | duplicate email | I | case/space variants → 409; parallel register → one row |
 | 2 | invalid credentials | I | identical 401, no session, no cookie |
 | 3 | 2FA gate | I,E | only a challenge; unusable as bearer; expired/reused/6th attempt fail |
-| 4 | rotation and reuse | I,E | replay kills that session only |
+| 4 | rotation and reuse | I | replay kills that session only |
 | 5 | revoked session | I,E | `/users/me` and refresh → 401 |
 | 6 | backup code once | I | sequential and parallel |
-| 7 | TOTP replay | U,I | same step on another challenge/re-auth fails |
+| 7 | TOTP replay | I | same step on another challenge/re-auth fails |
 | 8 | reset expiry/one-time | I | boundary, reuse, parallel |
-| 9 | reset revokes all | I,E | all sessions die, challenges die, 2FA remains |
+| 9 | reset revokes all | I,E | all sessions die, 2FA remains (challenge death is tested for password change) |
 | 10 | change password | I,E | current required; others revoked; old access token dead |
 | 11 | re-auth | I,E | missing, expired, wrong method, other session, second use |
 | 12 | ownership | I | foreign session → 404, untouched |
-| 13 | limits, generic recovery | I | 429 per endpoint; identical forgot responses |
-| 14 | history UI | W,E | active, revoked, expired rows; revoke one/others |
+| 13 | limits, generic recovery | I | 429 on the sensitive endpoints (not the per-session delete or default limit); identical forgot responses |
+| 14 | history UI | W,E | active, revoked, expired rows; revoke one (revoke others is tested at API level) |
 
 Also: CSRF (bad/missing Origin, missing header), cookie flags in production mode, no plaintext secrets in DB, tampered ciphertext or unknown key id fails, captured logs contain no secrets, production config rejects the dev outbox. Argon2 timing equalisation is a review item, not a test.
 

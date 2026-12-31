@@ -32,6 +32,7 @@ Status: approved 2026-12-31 and implemented; change it together with the code. Z
 | CSRF_REJECTED | 403 | Origin or header check |
 | REAUTH_REQUIRED | 403 | no fresh re-auth of an accepted method |
 | SESSION_NOT_FOUND | 404 | unknown or another user's session |
+| NOT_FOUND | 404 | unknown route |
 | EMAIL_TAKEN | 409 | |
 | TWO_FACTOR_ALREADY_ENABLED / TWO_FACTOR_NOT_ENABLED / SETUP_NOT_PENDING | 409 | |
 | RATE_LIMITED | 429 | with `Retry-After`; also returned when the second-factor budget is exhausted |
@@ -42,7 +43,7 @@ Status: approved 2026-12-31 and implemented; change it together with the code. Z
 | Method and path | Auth | Request | Success | Errors | Limit |
 |---|---|---|---|---|---|
 | POST `/auth/register` | – | `{email, password: newPassword}` | 201 `{user:{id,email,createdAt}}` (no session) | EMAIL_TAKEN | 5/h per IP |
-| POST `/auth/login` | – H | `{email, password}` | 200 `{status:"authenticated", ...Tokens}` + cookie, or `{status:"2fa_required", challengeToken, expiresIn:300}` | INVALID_CREDENTIALS | 5/min per IP+email, 30/h per email |
+| POST `/auth/login` | – H | `{email, password}` | 200 `{status:"authenticated", ...Tokens}` + cookie, or `{status:"2fa_required", challengeToken, expiresIn:300}` | INVALID_CREDENTIALS | 30/min per IP, 5/min per IP+email, 30/h per email |
 | POST `/auth/2fa/verify` | – H | `{challengeToken, method:"totp"\|"backup_code", code}` | 200 Tokens + cookie | CHALLENGE_INVALID, INVALID_CODE | 5 per challenge, 10/15 min per user, 30/min per IP |
 | POST `/auth/refresh` | C H | empty | 200 Tokens + rotated cookie | REFRESH_INVALID | 30/min per IP |
 | POST `/auth/logout` | C H | empty | 204, clears cookie, idempotent | – | 30/min per IP |
@@ -59,7 +60,7 @@ Status: approved 2026-12-31 and implemented; change it together with the code. Z
 | DELETE `/sessions/:sessionId` | A H | UUID | 204, idempotent; current session also clears cookie | SESSION_NOT_FOUND | 30/min per user |
 | GET `/users/me` | A | – | 200 `{id, email, createdAt, twoFactorEnabled, backupCodesRemaining}` | – | default |
 
-All endpoints may also return VALIDATION_ERROR, CSRF_REJECTED (unsafe methods), RATE_LIMITED, INTERNAL_ERROR. Default limit: 100/min per IP. Email-keyed limits apply to unknown emails identically.
+All endpoints may also return VALIDATION_ERROR, CSRF_REJECTED (unsafe methods), RATE_LIMITED, INTERNAL_ERROR. Default limit: 100/min per IP. Email-keyed limits apply to unknown emails identically. Per-IP limits count IPv6 clients by /64.
 
 ## 3. Behaviour notes
 - The "10/15 min per user" limit on 2FA verify is the persistent second-factor budget (SECURITY §6), shared with TOTP re-auth and confirm. When exhausted all three return 429 RATE_LIMITED with `Retry-After`, without checking the code.

@@ -61,21 +61,36 @@ describe('logout and session management', () => {
     await refresh(account.cookie).expect(401);
   });
 
-  it('lists active and revoked sessions, newest first, with pagination', async () => {
+  it('lists only active sessions, newest first, with pagination', async () => {
     const first = await t.signUp();
     t.clock.advance(1);
     const second = await t.login(first.email);
-    await t.post('/auth/logout', {}, { cookie: first.cookie }).expect(204);
+    t.clock.advance(1);
+    const third = await t.login(first.email);
+    await t.post('/auth/logout', {}, { cookie: second.cookie }).expect(204);
 
-    const page = await t.get('/sessions?limit=1', second.accessToken).expect(200);
-    expect(page.body.items).toMatchObject([{ current: true, status: 'active' }]);
+    const page = await t.get('/sessions?limit=1', third.accessToken).expect(200);
+    expect(page.body.items).toMatchObject([{ current: true }]);
     const next = await t
-      .get(`/sessions?limit=1&cursor=${page.body.nextCursor}`, second.accessToken)
+      .get(`/sessions?limit=1&cursor=${page.body.nextCursor}`, third.accessToken)
       .expect(200);
-    expect(next.body).toMatchObject({
-      items: [{ current: false, status: 'revoked' }],
-      nextCursor: null,
-    });
+    expect(next.body).toMatchObject({ items: [{ current: false }], nextCursor: null });
+  });
+
+  it('continues paging after the last row of a page is revoked', async () => {
+    const first = await t.signUp();
+    t.clock.advance(1);
+    const second = await t.login(first.email);
+    t.clock.advance(1);
+    const third = await t.login(first.email);
+    const page = await t.get('/sessions?limit=2', third.accessToken).expect(200);
+    await t.del(`/sessions/${page.body.nextCursor}`, third.accessToken).expect(204);
+
+    const next = await t
+      .get(`/sessions?limit=2&cursor=${page.body.nextCursor}`, third.accessToken)
+      .expect(200);
+    expect(next.body.items).toHaveLength(1);
+    await t.get('/users/me', second.accessToken).expect(401);
   });
 
   it('revokes one session and rejects it immediately', async () => {

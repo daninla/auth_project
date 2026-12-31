@@ -5,9 +5,9 @@ let t: TestApp;
 beforeAll(async () => (t = await createTestApp()));
 afterAll(async () => t.close());
 
-const statusesOf = async (token: string) =>
-  ((await t.get('/sessions', token).expect(200)).body.items as { status: string }[])
-    .map((item) => item.status)
+const reasons = async (email: string) =>
+  (await t.db.session.findMany({ where: { user: { email } } }))
+    .map((session) => session.revokeReason)
     .sort();
 
 describe('session history', () => {
@@ -20,7 +20,8 @@ describe('session history', () => {
 
     const response = await t.post('/auth/logout-others', {}, { token: current.accessToken });
     expect(response.body.revokedCount).toBe(1);
-    expect(await statusesOf(current.accessToken)).toEqual(['active', 'expired', 'revoked']);
+    // The expired one keeps no revoke reason.
+    expect(await reasons(email)).toEqual(['LOGOUT_OTHERS', null, null]);
   });
 });
 

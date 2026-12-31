@@ -225,21 +225,23 @@ export class SessionsService {
   }
 
   async list(auth: AuthContext, query: ListSessionsQuery): Promise<SessionListResponse> {
-    const rows = await this.sessions.listByUser(auth.userId, query.limit + 1, query.cursor);
+    const rows = await this.sessions.listActive(
+      auth.userId,
+      this.clock.now(),
+      query.limit + 1,
+      query.cursor,
+    );
     const page = rows.slice(0, query.limit);
-    const now = this.clock.now();
     return {
       items: page.map((session) => ({
         id: session.id,
         current: session.id === auth.sessionId,
-        status: sessionStatus(session, now),
         deviceName: session.deviceName,
         browser: session.browser,
         ipAddress: session.ipAddress,
         createdAt: session.createdAt.toISOString(),
         lastActivityAt: session.lastActivityAt.toISOString(),
         expiresAt: session.idleExpiresAt.toISOString(),
-        revokedAt: session.revokedAt?.toISOString() ?? null,
       })),
       nextCursor: rows.length > query.limit ? (page.at(-1)?.id ?? null) : null,
     };

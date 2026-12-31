@@ -36,7 +36,7 @@ Requests are sent in parallel against a listening server. In `test/integration/r
 | 11 | re-auth | I,E | missing, expired, wrong method, other session, second use |
 | 12 | ownership | I | foreign session → 404, untouched |
 | 13 | limits, generic recovery | I | 429 on the sensitive endpoints (not the per-session delete or default limit); identical forgot responses |
-| 14 | history UI | W,E | active, revoked, expired rows; revoke one (revoke others is tested at API level) |
+| 14 | session list | I,W,E | only active sessions listed; revoke one (revoke others is tested at API level) |
 
 Also: CSRF (bad/missing Origin, missing header), cookie flags in production mode, no plaintext secrets in DB, tampered ciphertext or unknown key id fails, captured logs contain no secrets, production config rejects the dev outbox. Argon2 timing equalisation is a review item, not a test.
 

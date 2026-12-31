@@ -10,19 +10,16 @@ export const listSessionsQuerySchema = z.strictObject({
 export const sessionIdSchema = z.uuid();
 
 export type ListSessionsQuery = z.infer<typeof listSessionsQuerySchema>;
-export type SessionStatus = 'active' | 'revoked' | 'expired';
 
 export interface Session {
   id: string;
   current: boolean;
-  status: SessionStatus;
   deviceName: string | null;
   browser: string | null;
   ipAddress: string | null;
   createdAt: string;
   lastActivityAt: string;
   expiresAt: string;
-  revokedAt: string | null;
 }
 
 export interface SessionListResponse {

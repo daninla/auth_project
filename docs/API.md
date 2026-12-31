@@ -14,7 +14,7 @@ Status: approved 2026-12-31 and implemented; change it together with the code. Z
 - `newPassword`: 12–128 characters. `password`: 1–128.
 - `totp`: 6 digits. `backupCode`: 16 base32 characters, case/hyphens/spaces ignored.
 - `Tokens`: `{ accessToken, expiresIn: 600 }`
-- `Session`: `{ id, current, status: "active"|"revoked"|"expired", deviceName, browser, ipAddress, createdAt, lastActivityAt, expiresAt, revokedAt }`
+- `Session`: `{ id, current, deviceName, browser, ipAddress, createdAt, lastActivityAt, expiresAt }`
 
 ### Error envelope
 `{ "error": { "code", "message", "details"?, "requestId" } }`
@@ -56,7 +56,7 @@ Status: approved 2026-12-31 and implemented; change it together with the code. Z
 | POST `/2fa/confirm` | A | `{code}` | 200 `{backupCodes: string[10]}` | INVALID_CODE, SETUP_NOT_PENDING, TWO_FACTOR_ALREADY_ENABLED | 5/15 min per user |
 | POST `/2fa/disable` | A + re-auth | empty | 204 | REAUTH_REQUIRED, TWO_FACTOR_NOT_ENABLED | 5/15 min per user |
 | POST `/2fa/backup-codes/regenerate` | A + re-auth | empty | 200 `{backupCodes}` | as disable | 5/h per user |
-| GET `/sessions?cursor&limit` | A | limit 1–100, default 20 | 200 `{items: Session[], nextCursor}`, newest first | – | default |
+| GET `/sessions?cursor&limit` | A | limit 1–100, default 20 | 200 `{items: Session[], nextCursor}`, active sessions only, newest first | – | default |
 | DELETE `/sessions/:sessionId` | A H | UUID | 204, idempotent; current session also clears cookie | SESSION_NOT_FOUND | 30/min per user |
 | GET `/users/me` | A | – | 200 `{id, email, createdAt, twoFactorEnabled, backupCodesRemaining}` | – | default |
 

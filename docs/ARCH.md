@@ -36,7 +36,7 @@ apps/api/src/
   common/     ports (clock, unit of work, hashing, cipher, access token, security log), errors, pure security helpers (tokens, TOTP, password policy)
   modules/
     users/       user record, password hash, credential version, second-factor failure budget
-    sessions/    sessions, refresh tokens, revocation, access guard, session history endpoints
+    sessions/    sessions, refresh tokens, revocation, access guard, session list endpoints
     two-factor/  TOTP setup/confirm/disable, factor verification, backup codes
     auth/        register, login, 2FA challenge, refresh, logout, logout-others, reauthenticate
     account/     GET /users/me, password change/forgot/reset, dev reset delivery

@@ -25,7 +25,12 @@ export abstract class SessionsRepository {
   abstract create(session: NewSession): Promise<SessionRecord>;
   abstract findById(id: string): Promise<SessionRecord | null>;
   abstract lock(id: string): Promise<SessionRecord | null>;
-  abstract listByUser(userId: string, limit: number, cursor?: string): Promise<SessionRecord[]>;
+  abstract listActive(
+    userId: string,
+    now: Date,
+    limit: number,
+    cursor?: string,
+  ): Promise<SessionRecord[]>;
   /** Revokes matching sessions and their unused refresh tokens. Returns the number revoked. */
   abstract revoke(selector: SessionSelector, reason: RevokeReason, now: Date): Promise<number>;
   abstract setReauth(sessionId: string, at: Date, method: ReauthMethod): Promise<void>;

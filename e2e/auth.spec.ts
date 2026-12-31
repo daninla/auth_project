@@ -91,7 +91,7 @@ test('session survives a reload and revoking another device signs it out', async
 
   await page.getByRole('link', { name: 'Sessions' }).click();
   await page.getByRole('button', { name: 'Revoke' }).click();
-  await expect(page.getByText('Revoked', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Revoke' })).toHaveCount(0);
 
   await other.reload();
   await expect(other.getByRole('heading', { name: 'Sign in' })).toBeVisible();

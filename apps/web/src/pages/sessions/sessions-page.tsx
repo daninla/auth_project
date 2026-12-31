@@ -9,22 +9,19 @@ export function SessionsPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Sessions</h1>
-      <Card
-        title="Devices and history"
-        description="Revoked and expired sessions are kept for 90 days."
-      >
+      <Card title="Active sessions">
         <RevokeOtherSessionsButton />
         <ErrorAlert error={sessions.error} />
         {sessions.isPending && <Loading />}
         {sessions.data && items.length === 0 && (
-          <p className="text-sm text-slate-500">No sessions yet.</p>
+          <p className="text-sm text-slate-500">No active sessions.</p>
         )}
         <ul className="divide-y divide-slate-200">
           {items.map((session) => (
             <SessionItem
               key={session.id}
               session={session}
-              action={session.status === 'active' && <RevokeSessionButton session={session} />}
+              action={<RevokeSessionButton session={session} />}
             />
           ))}
         </ul>

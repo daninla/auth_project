@@ -51,7 +51,7 @@ Build a full-stack authentication and account-security application demonstrating
 
 ### FR-07 Session management
 - Each device/browser login creates a separate session.
-- Show active and revoked session history, including device/browser, IP, creation time, last activity, and revocation time where applicable.
+- Show active sessions with device/browser, IP, creation time and last activity. Revoked and expired sessions are not shown (changed 2026-12-31 at the owner's request).
 - Revoke one selected session.
 - Logout other devices while keeping the current session active.
 - Revoked sessions must be rejected by protected API requests and refresh.
@@ -118,7 +118,7 @@ Build a full-stack authentication and account-security application demonstrating
 - Disabling 2FA and regenerating backup codes require re-authentication.
 - Users cannot access another user's session/security records.
 - Rate limits and generic recovery responses are verified.
-- UI exposes active and revoked session history.
+- UI lists active sessions only.
 
 ## 7. Design decisions (approved 2026-12-31)
 | Topic | Decision | Detail |
@@ -131,6 +131,6 @@ Build a full-stack authentication and account-security application demonstrating
 | Re-authentication | 5 min, single use; setup: password; disable/regenerate: password or TOTP | SECURITY §4 |
 | Cookie, CSRF, CORS | same origin, SameSite=Strict, Origin check + custom header, CORS off by default | SECURITY §5, API §1 |
 | Email | ASCII, trimmed, lowercased, unique | DATABASE §1 |
-| Session retention | revoked/expired kept 90 days | DATABASE §5 |
+| Session retention | revoked/expired kept 90 days server-side, not shown | DATABASE §5 |
 | API contracts | full request/response/error tables | API |
 | Frontend boundaries | app → pages → features → entities → services → shared | ARCH §6 |

@@ -1,4 +1,4 @@
-import type { SessionStatus } from '@auth/contracts';
+export type SessionStatus = 'active' | 'revoked' | 'expired';
 
 export type RevokeReason =
   | 'LOGOUT'

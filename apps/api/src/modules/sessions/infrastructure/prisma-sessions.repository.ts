@@ -32,15 +32,31 @@ export class PrismaSessionsRepository extends SessionsRepository {
     return this.findById(id);
   }
 
-  async listByUser(userId: string, limit: number, cursor?: string): Promise<SessionRecord[]> {
-    if (cursor && !(await this.db.client.session.findFirst({ where: { id: cursor, userId } }))) {
-      return [];
-    }
+  async listActive(
+    userId: string,
+    now: Date,
+    limit: number,
+    cursor?: string,
+  ): Promise<SessionRecord[]> {
+    // Keyset rather than a Prisma cursor: the last row of a page may be revoked before the next.
+    const last = cursor
+      ? await this.db.client.session.findFirst({ where: { id: cursor, userId } })
+      : null;
+    if (cursor && !last) return [];
     return this.db.client.session.findMany({
-      where: { userId },
+      where: {
+        userId,
+        revokedAt: null,
+        idleExpiresAt: { gt: now },
+        ...(last && {
+          OR: [
+            { createdAt: { lt: last.createdAt } },
+            { createdAt: last.createdAt, id: { lt: last.id } },
+          ],
+        }),
+      },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit,
-      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
     });
   }
 

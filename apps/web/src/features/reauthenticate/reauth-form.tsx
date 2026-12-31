@@ -1,12 +1,13 @@
-import { passwordSchema, totpCodeSchema } from '@auth/contracts';
+import { useCallback, useState } from 'react';
+import { type ReauthenticateInput, passwordSchema, totpCodeSchema } from '@auth/contracts';
+import { useMutation } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { Dialog, Alert, Button, ErrorAlert, Field } from '@/shared/ui';
+import { authService } from '@/services/auth';
 import { toApiError } from '@/shared/api';
-import { Alert, Button, ErrorAlert, Field } from '@/shared/ui';
-import type { ReauthMethod } from './constants';
-import { useReauthenticate } from './use-reauthenticate';
+import type { ConfirmIdentity, ReauthMethod } from './constants';
 
 const SCHEMAS = {
   password: z.object({ value: passwordSchema }),
@@ -49,6 +50,42 @@ function ProofForm({
       </Button>
     </form>
   );
+}
+
+const useReauthenticate = (onConfirmed: () => void) =>
+  useMutation({
+    mutationFn: (input: ReauthenticateInput) => authService.reauthenticate(input),
+    gcTime: 0,
+    onSuccess: onConfirmed,
+  });
+
+interface Pending {
+  methods: ReauthMethod[];
+  resolve: (confirmed: boolean) => void;
+}
+
+/** Lets a page ask for identity confirmation before handing control back to an action. */
+export function useReauthPrompt() {
+  const [pending, setPending] = useState<Pending | null>(null);
+  const confirmIdentity: ConfirmIdentity = useCallback(
+    (methods) => new Promise((resolve) => setPending({ methods, resolve })),
+    [],
+  );
+  const finish = (confirmed: boolean) => {
+    pending?.resolve(confirmed);
+    setPending(null);
+  };
+  const dialog = (
+    <Dialog
+      open={pending !== null}
+      onClose={() => finish(false)}
+      title="Confirm it is you"
+      description="This protects sensitive changes to your account."
+    >
+      {pending && <ReauthForm methods={pending.methods} onConfirmed={() => finish(true)} />}
+    </Dialog>
+  );
+  return { confirmIdentity, dialog };
 }
 
 export function ReauthForm({

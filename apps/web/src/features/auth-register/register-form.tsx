@@ -1,9 +1,15 @@
-import { emailSchema, newPasswordSchema, PASSWORD_MIN_LENGTH } from '@auth/contracts';
+import {
+  type RegisterInput,
+  emailSchema,
+  newPasswordSchema,
+  PASSWORD_MIN_LENGTH,
+} from '@auth/contracts';
+import { useMutation } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { authService } from '@/services/auth';
 import { Button, ErrorAlert, Field } from '@/shared/ui';
-import { useRegister } from './use-register';
 
 const formSchema = z
   .object({ email: emailSchema, password: newPasswordSchema, confirmation: z.string() })
@@ -12,6 +18,13 @@ const formSchema = z
     message: 'Passwords do not match',
   });
 type FormValues = z.infer<typeof formSchema>;
+
+const useRegister = (onRegistered: () => void) =>
+  useMutation({
+    mutationFn: (input: RegisterInput) => authService.register(input),
+    gcTime: 0,
+    onSuccess: onRegistered,
+  });
 
 export function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
   const registration = useRegister(onRegistered);

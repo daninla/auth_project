@@ -1,2 +1,2 @@
 export type { ConfirmIdentity, ReauthMethod } from './constants';
-export { useReauthPrompt } from './use-reauth-prompt';
+export { useReauthPrompt } from './reauth-form';

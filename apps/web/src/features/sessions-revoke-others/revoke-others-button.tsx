@@ -1,5 +1,15 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { SESSIONS_KEY } from '@/entities/session';
+import { authService } from '@/services/auth';
 import { Alert, Button, ErrorAlert } from '@/shared/ui';
-import { useRevokeOtherSessions } from './use-revoke-other-sessions';
+
+function useRevokeOtherSessions() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: authService.logoutOthers,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: SESSIONS_KEY }),
+  });
+}
 
 export function RevokeOtherSessionsButton() {
   const revoke = useRevokeOtherSessions();

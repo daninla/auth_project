@@ -1,11 +1,12 @@
-import { backupCodeSchema, totpCodeSchema, type VerifyTwoFactorInput } from '@auth/contracts';
+import { type VerifyTwoFactorInput, backupCodeSchema, totpCodeSchema } from '@auth/contracts';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { toApiError } from '@/shared/api';
+import { authService } from '@/services/auth';
+import { authState, toApiError, withAuthLock } from '@/shared/api';
 import { Alert, Button, ErrorAlert, Field } from '@/shared/ui';
-import { useVerifyTwoFactor } from './use-verify-two-factor';
 
 type Method = VerifyTwoFactorInput['method'];
 
@@ -53,6 +54,24 @@ function CodeForm({
       </Button>
     </form>
   );
+}
+
+function useVerifyTwoFactor(onExpired: (message: string) => void) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: VerifyTwoFactorInput) =>
+      withAuthLock(() => authService.verifyTwoFactor(input)),
+    gcTime: 0,
+    onSuccess: ({ accessToken }) => {
+      queryClient.clear();
+      authState.authenticated(accessToken);
+      authState.broadcast('signed-in');
+    },
+    onError: (error) => {
+      const { code, message } = toApiError(error);
+      if (code === 'CHALLENGE_INVALID') onExpired(message);
+    },
+  });
 }
 
 export function VerifyTwoFactorForm({ challengeToken, onExpired }: VerifyFormProps) {

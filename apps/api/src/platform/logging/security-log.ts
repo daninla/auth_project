@@ -1,6 +1,8 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { Logger } from '@nestjs/common';
 import { SecurityLog, type SecurityEvent } from '../../common/security/ports.js';
-import { requestIdStore } from './request-id.js';
+
+export const requestIdStore = new AsyncLocalStorage<string>();
 
 export class NestSecurityLog extends SecurityLog {
   private readonly logger = new Logger('Security');

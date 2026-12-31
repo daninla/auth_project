@@ -5,7 +5,7 @@ import cookieParser from 'cookie-parser';
 import type { NextFunction, Response } from 'express';
 import helmet from 'helmet';
 import type { AppConfig } from './platform/config/config.js';
-import { requestIdStore } from './platform/logging/request-id.js';
+import { requestIdStore } from './platform/logging/security-log.js';
 import type { AppRequest } from './platform/http/decorators.js';
 
 export const API_PREFIX = 'api/v1';

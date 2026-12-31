@@ -170,7 +170,7 @@ export class SessionsService {
     ) {
       throw new AppError('REAUTH_REQUIRED');
     }
-    await this.sessions.clearReauth(session.userId);
+    await this.sessions.clearSessionReauth(session.id);
   }
 
   clearReauth(userId: string): Promise<void> {

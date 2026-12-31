@@ -176,6 +176,20 @@ describe('sensitive changes', () => {
     await t.post('/2fa/backup-codes/regenerate', {}, { token: account.accessToken }).expect(403);
   });
 
+  it('keeps re-authentication bound to the session that performed it', async () => {
+    const { account, secret } = await protectedAccount();
+    const response = await verify(await t.challenge(account.email), t.totp(secret)).expect(200);
+    const other = { ...account, accessToken: response.body.accessToken as string };
+    const regenerate = (token: string) => t.post('/2fa/backup-codes/regenerate', {}, { token });
+
+    await reauth(account, withPassword).expect(200);
+    await regenerate(other.accessToken).expect(403);
+    await reauth(other, withPassword).expect(200);
+    await regenerate(account.accessToken).expect(200);
+    // Using one session's confirmation leaves the other session's intact.
+    await regenerate(other.accessToken).expect(200);
+  });
+
   it('regenerates codes, invalidating the old set', async () => {
     const { account, secret, backupCodes } = await protectedAccount();
     await reauth(account, { method: 'totp', code: t.totp(secret) }).expect(200);

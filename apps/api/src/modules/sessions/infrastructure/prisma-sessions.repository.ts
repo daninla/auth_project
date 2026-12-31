@@ -65,6 +65,13 @@ export class PrismaSessionsRepository extends SessionsRepository {
     });
   }
 
+  async clearSessionReauth(sessionId: string): Promise<void> {
+    await this.db.client.session.update({
+      where: { id: sessionId },
+      data: { reauthenticatedAt: null, reauthMethod: null },
+    });
+  }
+
   async clearReauth(userId: string): Promise<void> {
     await this.db.client.session.updateMany({
       where: { userId, reauthenticatedAt: { not: null } },

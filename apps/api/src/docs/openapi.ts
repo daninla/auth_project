@@ -52,7 +52,7 @@ export const OPERATIONS: Record<string, Operation> = {
     csrfHeader: true,
     body: verifyTwoFactorSchema,
     errors: { 401: ['CHALLENGE_INVALID', 'INVALID_CODE'] },
-    limit: '5 wrong codes per challenge, 10 per 15 min per user',
+    limit: '5 wrong codes per challenge, 10 per 15 min per user, 30/min per IP',
     example: tokens,
   },
   'post /api/v1/auth/refresh': {

@@ -43,7 +43,7 @@ Status: proposed, awaiting approval; frozen once approved. Zod schemas in `packa
 |---|---|---|---|---|---|
 | POST `/auth/register` | – | `{email, password: newPassword}` | 201 `{user:{id,email,createdAt}}` (no session) | EMAIL_TAKEN | 5/h per IP |
 | POST `/auth/login` | – H | `{email, password}` | 200 `{status:"authenticated", ...Tokens}` + cookie, or `{status:"2fa_required", challengeToken, expiresIn:300}` | INVALID_CREDENTIALS | 5/min per IP+email, 30/h per email |
-| POST `/auth/2fa/verify` | – H | `{challengeToken, method:"totp"\|"backup_code", code}` | 200 Tokens + cookie | CHALLENGE_INVALID, INVALID_CODE | 5 per challenge, 10/15 min per user |
+| POST `/auth/2fa/verify` | – H | `{challengeToken, method:"totp"\|"backup_code", code}` | 200 Tokens + cookie | CHALLENGE_INVALID, INVALID_CODE | 5 per challenge, 10/15 min per user, 30/min per IP |
 | POST `/auth/refresh` | C H | empty | 200 Tokens + rotated cookie | REFRESH_INVALID | 30/min per IP |
 | POST `/auth/logout` | C H | empty | 204, clears cookie, idempotent | – | 30/min per IP |
 | POST `/auth/logout-others` | A | empty | 200 `{revokedCount}` | – | 10/min per user |

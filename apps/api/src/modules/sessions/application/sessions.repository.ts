@@ -29,6 +29,7 @@ export abstract class SessionsRepository {
   /** Revokes matching sessions and their unused refresh tokens. Returns the number revoked. */
   abstract revoke(selector: SessionSelector, reason: RevokeReason, now: Date): Promise<number>;
   abstract setReauth(sessionId: string, at: Date, method: ReauthMethod): Promise<void>;
+  abstract clearSessionReauth(sessionId: string): Promise<void>;
   abstract clearReauth(userId: string): Promise<void>;
   abstract touch(sessionId: string, now: Date, ifOlderThan: Date): Promise<void>;
   abstract extendIdle(sessionId: string, idleExpiresAt: Date, now: Date): Promise<void>;

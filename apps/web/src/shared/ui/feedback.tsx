@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { toApiError } from '../api';
-import { cn } from '../lib';
+import { Alert as ShadcnAlert, AlertDescription } from './shadcn/alert';
+import { Badge as ShadcnBadge } from './shadcn/badge';
 
 const TONES = {
   error: 'border-red-200 bg-red-50 text-red-800',
@@ -16,12 +17,9 @@ export function Alert({
   children: ReactNode;
 }) {
   return (
-    <div
-      role={tone === 'error' ? 'alert' : 'status'}
-      className={cn('rounded-md border p-3 text-sm', TONES[tone])}
-    >
-      {children}
-    </div>
+    <ShadcnAlert role={tone === 'error' ? 'alert' : 'status'} className={TONES[tone]}>
+      <AlertDescription className="text-current">{children}</AlertDescription>
+    </ShadcnAlert>
   );
 }
 
@@ -41,22 +39,16 @@ export function ErrorAlert({ error }: { error: unknown }) {
 
 export function Loading({ label = 'Loading' }: { label?: string }) {
   return (
-    <p role="status" className="p-4 text-sm text-slate-500">
+    <p role="status" className="text-muted-foreground p-4 text-sm">
       {label}…
     </p>
   );
 }
 
-export function Badge({
-  tone,
-  children,
-}: {
-  tone: 'success' | 'error' | 'info';
-  children: ReactNode;
-}) {
+export function Badge({ tone, children }: { tone: keyof typeof TONES; children: ReactNode }) {
   return (
-    <span className={cn('rounded-full border px-2 py-0.5 text-xs font-medium', TONES[tone])}>
+    <ShadcnBadge variant="outline" className={TONES[tone]}>
       {children}
-    </span>
+    </ShadcnBadge>
   );
 }

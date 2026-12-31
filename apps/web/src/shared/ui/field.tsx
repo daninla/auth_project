@@ -1,26 +1,22 @@
 import { useId, type ComponentProps } from 'react';
+import { Input } from './shadcn/input';
+import { Label } from './shadcn/label';
 
-interface FieldProps extends ComponentProps<'input'> {
-  label: string;
-  error?: string;
-}
+type FieldProps = ComponentProps<typeof Input> & { label: string; error?: string };
 
 export function Field({ label, error, ...props }: FieldProps) {
   const id = useId();
   return (
-    <div className="space-y-1">
-      <label htmlFor={id} className="block text-sm font-medium">
-        {label}
-      </label>
-      <input
+    <div className="space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Input
         id={id}
-        className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-slate-900 aria-invalid:border-red-600"
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
         {...props}
       />
       {error && (
-        <p id={`${id}-error`} className="text-sm text-red-700">
+        <p id={`${id}-error`} className="text-destructive text-sm">
           {error}
         </p>
       )}

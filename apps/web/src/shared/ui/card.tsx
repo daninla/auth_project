@@ -1,4 +1,11 @@
 import type { ReactNode } from 'react';
+import {
+  Card as ShadcnCard,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from './shadcn/card';
 
 export function Card({
   title,
@@ -10,15 +17,14 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <section
-      aria-label={title}
-      className="space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-sm"
-    >
-      <header>
-        <h2 className="text-lg font-semibold">{title}</h2>
-        {description && <p className="text-sm text-slate-500">{description}</p>}
-      </header>
-      {children}
-    </section>
+    <ShadcnCard role="region" aria-label={title}>
+      <CardHeader>
+        <CardTitle>
+          <h2 className="text-lg">{title}</h2>
+        </CardTitle>
+        {description && <CardDescription>{description}</CardDescription>}
+      </CardHeader>
+      <CardContent className="space-y-4">{children}</CardContent>
+    </ShadcnCard>
   );
 }

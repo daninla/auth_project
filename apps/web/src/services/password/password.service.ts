@@ -8,7 +8,8 @@ import type {
 import { http } from '@/shared/api';
 
 export const passwordService = {
-  forgot: async (input: ForgotPasswordInput) => (await http.post<MessageResponse>('/password/forgot', input)).data,
+  forgot: async (input: ForgotPasswordInput) =>
+    (await http.post<MessageResponse>('/password/forgot', input)).data,
   reset: async (input: ResetPasswordInput) => {
     await http.post('/password/reset', input);
   },

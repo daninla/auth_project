@@ -6,7 +6,10 @@ export function BackupCodeList({ codes, onDone }: { codes: string[]; onDone: () 
       <Alert tone="info">
         Save these codes now. Each works once, and they will not be shown again.
       </Alert>
-      <ul aria-label="Backup codes" className="grid grid-cols-1 gap-2 font-mono text-sm sm:grid-cols-2">
+      <ul
+        aria-label="Backup codes"
+        className="grid grid-cols-1 gap-2 font-mono text-sm sm:grid-cols-2"
+      >
         {codes.map((code) => (
           <li key={code} className="rounded bg-slate-100 px-3 py-1">
             {code}

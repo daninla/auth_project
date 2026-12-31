@@ -20,8 +20,13 @@ export function SecurityPage() {
       <h1 className="text-2xl font-semibold">Security</h1>
       <p className="text-sm text-slate-500">Signed in as {email}</p>
       <Card title="Two-factor authentication">
-        <Badge tone={twoFactorEnabled ? 'success' : 'info'}>{twoFactorEnabled ? 'Enabled' : 'Disabled'}</Badge>
-        <TwoFactorSetup enabled={twoFactorEnabled} confirmPassword={() => confirmIdentity(['password'])} />
+        <Badge tone={twoFactorEnabled ? 'success' : 'info'}>
+          {twoFactorEnabled ? 'Enabled' : 'Disabled'}
+        </Badge>
+        <TwoFactorSetup
+          enabled={twoFactorEnabled}
+          confirmPassword={() => confirmIdentity(['password'])}
+        />
         {twoFactorEnabled && <DisableTwoFactorButton confirmIdentity={confirmEither} />}
       </Card>
       {twoFactorEnabled && (

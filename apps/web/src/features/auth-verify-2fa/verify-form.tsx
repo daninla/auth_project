@@ -17,7 +17,8 @@ export function VerifyTwoFactorForm({ challengeToken, onExpired }: VerifyFormPro
   const [code, setCode] = useState('');
   const [fieldError, setFieldError] = useState<string>();
   const verify = useMutation({
-    mutationFn: (input: VerifyTwoFactorInput) => withAuthLock(() => authService.verifyTwoFactor(input)),
+    mutationFn: (input: VerifyTwoFactorInput) =>
+      withAuthLock(() => authService.verifyTwoFactor(input)),
     gcTime: 0,
     onSuccess: ({ accessToken }) => {
       queryClient.clear();

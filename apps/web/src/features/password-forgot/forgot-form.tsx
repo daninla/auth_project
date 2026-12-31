@@ -12,9 +12,19 @@ export function ForgotPasswordForm() {
   });
   if (forgot.data) return <Alert tone="success">{forgot.data.message}</Alert>;
   return (
-    <form noValidate className="space-y-4" onSubmit={handleSubmit((values) => forgot.mutate(values))}>
+    <form
+      noValidate
+      className="space-y-4"
+      onSubmit={handleSubmit((values) => forgot.mutate(values))}
+    >
       <ErrorAlert error={forgot.error} />
-      <Field label="Email" type="email" autoComplete="email" error={formState.errors.email?.message} {...register('email')} />
+      <Field
+        label="Email"
+        type="email"
+        autoComplete="email"
+        error={formState.errors.email?.message}
+        {...register('email')}
+      />
       <Button type="submit" className="w-full" pending={forgot.isPending}>
         Send reset link
       </Button>

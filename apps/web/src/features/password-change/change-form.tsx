@@ -6,7 +6,11 @@ import { Alert, Button, ErrorAlert, Field } from '@/shared/ui';
 import { useChangePassword } from './use-change-password';
 
 const formSchema = z
-  .object({ currentPassword: passwordSchema, newPassword: newPasswordSchema, confirmation: z.string() })
+  .object({
+    currentPassword: passwordSchema,
+    newPassword: newPasswordSchema,
+    confirmation: z.string(),
+  })
   .refine((values) => values.newPassword === values.confirmation, {
     path: ['confirmation'],
     message: 'Passwords do not match',
@@ -15,14 +19,18 @@ type FormValues = z.infer<typeof formSchema>;
 
 export function ChangePasswordForm() {
   const change = useChangePassword();
-  const { register, handleSubmit, formState, reset } = useForm<FormValues>({ resolver: zodResolver(formSchema) });
+  const { register, handleSubmit, formState, reset } = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+  });
   const submit = handleSubmit(({ currentPassword, newPassword }) =>
     change.mutate({ currentPassword, newPassword }, { onSuccess: () => reset() }),
   );
   return (
     <form noValidate className="space-y-4" onSubmit={submit}>
       <ErrorAlert error={change.error} />
-      {change.isSuccess && <Alert tone="success">Password changed. Other devices were signed out.</Alert>}
+      {change.isSuccess && (
+        <Alert tone="success">Password changed. Other devices were signed out.</Alert>
+      )}
       <Field
         label="Current password"
         type="password"

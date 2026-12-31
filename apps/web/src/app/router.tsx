@@ -30,7 +30,8 @@ function Guard({ require }: { require: 'authenticated' | 'anonymous' }) {
       </div>
     );
   }
-  if (status !== require) return <Navigate replace to={require === 'authenticated' ? ROUTES.login : ROUTES.security} />;
+  if (status !== require)
+    return <Navigate replace to={require === 'authenticated' ? ROUTES.login : ROUTES.security} />;
   return <Outlet />;
 }
 

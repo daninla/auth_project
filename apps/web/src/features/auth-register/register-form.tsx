@@ -20,12 +20,24 @@ export function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
     gcTime: 0,
     onSuccess: onRegistered,
   });
-  const { register, handleSubmit, formState } = useForm<FormValues>({ resolver: zodResolver(formSchema) });
+  const { register, handleSubmit, formState } = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+  });
   const { errors } = formState;
   return (
-    <form noValidate className="space-y-4" onSubmit={handleSubmit((values) => registration.mutate(values))}>
+    <form
+      noValidate
+      className="space-y-4"
+      onSubmit={handleSubmit((values) => registration.mutate(values))}
+    >
       <ErrorAlert error={registration.error} />
-      <Field label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+      <Field
+        label="Email"
+        type="email"
+        autoComplete="email"
+        error={errors.email?.message}
+        {...register('email')}
+      />
       <Field
         label={`Password (at least ${PASSWORD_MIN_LENGTH} characters)`}
         type="password"

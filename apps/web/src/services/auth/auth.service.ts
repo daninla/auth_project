@@ -13,7 +13,8 @@ import { http } from '@/shared/api';
 
 /** `lockHeld`: these calls run inside the auth lock. */
 export const authService = {
-  register: async (input: RegisterInput) => (await http.post<RegisterResponse>('/auth/register', input)).data,
+  register: async (input: RegisterInput) =>
+    (await http.post<RegisterResponse>('/auth/register', input)).data,
   login: async (input: LoginInput) =>
     (await http.post<LoginResponse>('/auth/login', input, { skipRefresh: true })).data,
   verifyTwoFactor: async (input: VerifyTwoFactorInput) =>

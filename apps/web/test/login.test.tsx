@@ -27,7 +27,9 @@ describe('login', () => {
     const login = vi
       .spyOn(authService, 'login')
       .mockResolvedValue({ status: '2fa_required', challengeToken, expiresIn: 300 });
-    const verify = vi.spyOn(authService, 'verifyTwoFactor').mockResolvedValue({ accessToken: 't', expiresIn: 600 });
+    const verify = vi
+      .spyOn(authService, 'verifyTwoFactor')
+      .mockResolvedValue({ accessToken: 't', expiresIn: 600 });
     const { user } = renderWithApp(<LoginPage />);
 
     await submitPassword(user);
@@ -46,13 +48,18 @@ describe('login', () => {
       challengeToken: 'c'.repeat(43),
       expiresIn: 300,
     });
-    const verify = vi.spyOn(authService, 'verifyTwoFactor').mockResolvedValue({ accessToken: 't', expiresIn: 600 });
+    const verify = vi
+      .spyOn(authService, 'verifyTwoFactor')
+      .mockResolvedValue({ accessToken: 't', expiresIn: 600 });
     const { user } = renderWithApp(<LoginPage />);
     await submitPassword(user);
     await user.click(await screen.findByRole('button', { name: 'Use a backup code' }));
     await user.type(screen.getByLabelText('Backup code'), 'abcd-efgh-ijkl-mnop');
     await user.click(screen.getByRole('button', { name: 'Verify' }));
     await waitFor(() => expect(verify).toHaveBeenCalled());
-    expect(verify.mock.calls[0]?.[0]).toMatchObject({ method: 'backup_code', code: 'ABCDEFGHIJKLMNOP' });
+    expect(verify.mock.calls[0]?.[0]).toMatchObject({
+      method: 'backup_code',
+      code: 'ABCDEFGHIJKLMNOP',
+    });
   });
 });

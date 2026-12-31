@@ -9,11 +9,16 @@ export function SessionsPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Sessions</h1>
-      <Card title="Devices and history" description="Revoked and expired sessions are kept for 90 days.">
+      <Card
+        title="Devices and history"
+        description="Revoked and expired sessions are kept for 90 days."
+      >
         <RevokeOtherSessionsButton />
         <ErrorAlert error={sessions.error} />
         {sessions.isPending && <Loading />}
-        {sessions.data && items.length === 0 && <p className="text-sm text-slate-500">No sessions yet.</p>}
+        {sessions.data && items.length === 0 && (
+          <p className="text-sm text-slate-500">No sessions yet.</p>
+        )}
         <ul className="divide-y divide-slate-200">
           {items.map((session) => (
             <SessionItem
@@ -24,7 +29,11 @@ export function SessionsPage() {
           ))}
         </ul>
         {sessions.hasNextPage && (
-          <Button variant="outline" pending={sessions.isFetchingNextPage} onClick={() => sessions.fetchNextPage()}>
+          <Button
+            variant="outline"
+            pending={sessions.isFetchingNextPage}
+            onClick={() => sessions.fetchNextPage()}
+          >
             Load more
           </Button>
         )}

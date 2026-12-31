@@ -6,11 +6,23 @@ import { useLogin } from './use-login';
 
 export function LoginForm({ onChallenge }: { onChallenge: (challengeToken: string) => void }) {
   const login = useLogin(onChallenge);
-  const { register, handleSubmit, formState } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
+  const { register, handleSubmit, formState } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+  });
   return (
-    <form noValidate className="space-y-4" onSubmit={handleSubmit((values) => login.mutate(values))}>
+    <form
+      noValidate
+      className="space-y-4"
+      onSubmit={handleSubmit((values) => login.mutate(values))}
+    >
       <ErrorAlert error={login.error} />
-      <Field label="Email" type="email" autoComplete="email" error={formState.errors.email?.message} {...register('email')} />
+      <Field
+        label="Email"
+        type="email"
+        autoComplete="email"
+        error={formState.errors.email?.message}
+        {...register('email')}
+      />
       <Field
         label="Password"
         type="password"

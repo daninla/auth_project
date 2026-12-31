@@ -8,9 +8,18 @@ const TONES = {
   info: 'border-slate-200 bg-slate-50 text-slate-700',
 };
 
-export function Alert({ tone = 'info', children }: { tone?: keyof typeof TONES; children: ReactNode }) {
+export function Alert({
+  tone = 'info',
+  children,
+}: {
+  tone?: keyof typeof TONES;
+  children: ReactNode;
+}) {
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={cn('rounded-md border p-3 text-sm', TONES[tone])}>
+    <div
+      role={tone === 'error' ? 'alert' : 'status'}
+      className={cn('rounded-md border p-3 text-sm', TONES[tone])}
+    >
       {children}
     </div>
   );
@@ -38,6 +47,16 @@ export function Loading({ label = 'Loading' }: { label?: string }) {
   );
 }
 
-export function Badge({ tone, children }: { tone: 'success' | 'error' | 'info'; children: ReactNode }) {
-  return <span className={cn('rounded-full border px-2 py-0.5 text-xs font-medium', TONES[tone])}>{children}</span>;
+export function Badge({
+  tone,
+  children,
+}: {
+  tone: 'success' | 'error' | 'info';
+  children: ReactNode;
+}) {
+  return (
+    <span className={cn('rounded-full border px-2 py-0.5 text-xs font-medium', TONES[tone])}>
+      {children}
+    </span>
+  );
 }

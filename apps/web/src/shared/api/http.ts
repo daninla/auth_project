@@ -62,7 +62,12 @@ http.interceptors.request.use((config) => {
 http.interceptors.response.use(undefined, async (error: unknown) => {
   if (!isAxiosError(error)) throw error;
   const config = error.config as InternalAxiosRequestConfig | undefined;
-  if (!config || config.skipRefresh || config.retried || toApiError(error).code !== 'UNAUTHENTICATED') {
+  if (
+    !config ||
+    config.skipRefresh ||
+    config.retried ||
+    toApiError(error).code !== 'UNAUTHENTICATED'
+  ) {
     throw error;
   }
   const failedWith = config.headers.get('Authorization');

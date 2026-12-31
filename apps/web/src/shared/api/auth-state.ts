@@ -6,7 +6,8 @@ export type AuthEvent = 'signed-in' | 'signed-out';
 let status: AuthStatus = 'unknown';
 let accessToken: string | null = null;
 const listeners = new Set<() => void>();
-const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(AUTH_CHANNEL_NAME);
+const channel =
+  typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(AUTH_CHANNEL_NAME);
 
 function update(nextStatus: AuthStatus, token: string | null) {
   status = nextStatus;

@@ -28,8 +28,10 @@ beforeEach(() => {
       await new Promise((resolve) => setTimeout(resolve, 5));
       return reply(config, 200, { accessToken: 'fresh', expiresIn: 600 });
     }
-    if (config.headers.get('Authorization') !== 'Bearer fresh') return reply(config, 401, failure('UNAUTHENTICATED'));
-    if (config.url === '/password/change') return reply(config, 200, { accessToken: 'fresh', expiresIn: 600 });
+    if (config.headers.get('Authorization') !== 'Bearer fresh')
+      return reply(config, 401, failure('UNAUTHENTICATED'));
+    if (config.url === '/password/change')
+      return reply(config, 200, { accessToken: 'fresh', expiresIn: 600 });
     return reply(config, 200, { ok: true });
   };
 });
@@ -43,7 +45,9 @@ describe('token refresh', () => {
 
   it('does not deadlock when a request made under the lock has an expired token', async () => {
     const input = { currentPassword: 'old', newPassword: 'a brand new passphrase' };
-    await expect(withAuthLock(() => passwordService.change(input))).resolves.toMatchObject({ accessToken: 'fresh' });
+    await expect(withAuthLock(() => passwordService.change(input))).resolves.toMatchObject({
+      accessToken: 'fresh',
+    });
     expect(refreshCalls).toBe(1);
     // The lock was released.
     await refreshSession();
@@ -52,7 +56,11 @@ describe('token refresh', () => {
 
   it('signs out when the refresh token is rejected', async () => {
     http.defaults.adapter = (config) =>
-      reply(config, 401, failure(config.url === '/auth/refresh' ? 'REFRESH_INVALID' : 'UNAUTHENTICATED'));
+      reply(
+        config,
+        401,
+        failure(config.url === '/auth/refresh' ? 'REFRESH_INVALID' : 'UNAUTHENTICATED'),
+      );
     await expect(userService.getMe()).rejects.toThrow();
     expect(authState.getStatus()).toBe('anonymous');
     expect(authState.getToken()).toBeNull();
@@ -61,7 +69,9 @@ describe('token refresh', () => {
   it('does not refresh after a wrong password', async () => {
     authState.authenticated('fresh');
     http.defaults.adapter = (config) => reply(config, 403, failure('INVALID_CREDENTIALS'));
-    await expect(authService.reauthenticate({ method: 'password', password: 'nope' })).rejects.toThrow();
+    await expect(
+      authService.reauthenticate({ method: 'password', password: 'nope' }),
+    ).rejects.toThrow();
     expect(refreshCalls).toBe(0);
     expect(authState.getStatus()).toBe('authenticated');
   });

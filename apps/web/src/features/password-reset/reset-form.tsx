@@ -27,10 +27,17 @@ export function ResetPasswordForm({ token }: { token: string }) {
       queryClient.clear();
     },
   });
-  const { register, handleSubmit, formState } = useForm<FormValues>({ resolver: zodResolver(formSchema) });
-  if (reset.isSuccess) return <Alert tone="success">Password changed. Sign in with the new password.</Alert>;
+  const { register, handleSubmit, formState } = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+  });
+  if (reset.isSuccess)
+    return <Alert tone="success">Password changed. Sign in with the new password.</Alert>;
   return (
-    <form noValidate className="space-y-4" onSubmit={handleSubmit((values) => reset.mutate(values))}>
+    <form
+      noValidate
+      className="space-y-4"
+      onSubmit={handleSubmit((values) => reset.mutate(values))}
+    >
       <ErrorAlert error={reset.error} />
       <Field
         label="New password"

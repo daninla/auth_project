@@ -6,7 +6,13 @@ import { toApiError } from '@/shared/api';
 import { Alert, Button, ErrorAlert, Field } from '@/shared/ui';
 import type { ReauthMethod } from './constants';
 
-export function ReauthForm({ methods, onConfirmed }: { methods: ReauthMethod[]; onConfirmed: () => void }) {
+export function ReauthForm({
+  methods,
+  onConfirmed,
+}: {
+  methods: ReauthMethod[];
+  onConfirmed: () => void;
+}) {
   const [method, setMethod] = useState<ReauthMethod>(methods[0] ?? 'password');
   const [value, setValue] = useState('');
   const reauth = useMutation({
@@ -23,7 +29,9 @@ export function ReauthForm({ methods, onConfirmed }: { methods: ReauthMethod[]; 
   return (
     <form noValidate className="space-y-4" onSubmit={submit}>
       <ErrorAlert error={reauth.error} />
-      {wrongCode && <Alert>A code works only once. If you just used it, wait for the next one.</Alert>}
+      {wrongCode && (
+        <Alert>A code works only once. If you just used it, wait for the next one.</Alert>
+      )}
       <Field
         label={method === 'password' ? 'Your password' : 'Authentication code'}
         type={method === 'password' ? 'password' : 'text'}

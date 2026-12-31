@@ -11,12 +11,14 @@ export function SessionItem({ session, action }: { session: Session; action?: Re
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium">{name}</span>
-          <Badge tone={session.status === 'active' ? 'success' : 'info'}>{STATUS_LABELS[session.status]}</Badge>
+          <Badge tone={session.status === 'active' ? 'success' : 'info'}>
+            {STATUS_LABELS[session.status]}
+          </Badge>
           {session.current && <Badge tone="success">This device</Badge>}
         </div>
         <p className="text-sm text-slate-500">
-          IP {session.ipAddress ?? 'unknown'} · signed in {formatDateTime(session.createdAt)} · last active{' '}
-          {formatDateTime(session.lastActivityAt)}
+          IP {session.ipAddress ?? 'unknown'} · signed in {formatDateTime(session.createdAt)} · last
+          active {formatDateTime(session.lastActivityAt)}
           {session.revokedAt && ` · revoked ${formatDateTime(session.revokedAt)}`}
         </p>
       </div>

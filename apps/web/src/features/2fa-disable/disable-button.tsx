@@ -3,7 +3,11 @@ import { CURRENT_USER_KEY } from '@/entities/user';
 import { twoFactorService } from '@/services/two-factor';
 import { Button, ErrorAlert } from '@/shared/ui';
 
-export function DisableTwoFactorButton({ confirmIdentity }: { confirmIdentity: () => Promise<boolean> }) {
+export function DisableTwoFactorButton({
+  confirmIdentity,
+}: {
+  confirmIdentity: () => Promise<boolean>;
+}) {
   const queryClient = useQueryClient();
   const disable = useMutation({
     mutationFn: twoFactorService.disable,

@@ -4,7 +4,8 @@ import { http } from '@/shared/api';
 export const sessionService = {
   list: async (cursor?: string) =>
     (await http.get<SessionListResponse>('/sessions', { params: { cursor } })).data,
-  revoke: async (sessionId: string) => {
-    await http.delete(`/sessions/${encodeURIComponent(sessionId)}`);
+  /** Pass `lockHeld` when calling inside the auth lock. */
+  revoke: async (sessionId: string, options: { lockHeld?: boolean } = {}) => {
+    await http.delete(`/sessions/${encodeURIComponent(sessionId)}`, options);
   },
 };

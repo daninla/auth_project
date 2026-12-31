@@ -1,5 +1,10 @@
+import type { Session } from '@auth/contracts';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { RevokeSessionButton } from '@/features/session-revoke';
 import { authService } from '@/services/auth';
 import { passwordService } from '@/services/password';
 import { userService } from '@/services/user';
@@ -74,5 +79,21 @@ describe('token refresh', () => {
     ).rejects.toThrow();
     expect(refreshCalls).toBe(0);
     expect(authState.getStatus()).toBe('authenticated');
+  });
+});
+
+describe('revoking the current session', () => {
+  it('does not deadlock when the access token has expired', async () => {
+    const queryClient = new QueryClient();
+    const session = { id: 'current', current: true } as Session;
+    const user = userEvent.setup();
+    render(
+      <QueryClientProvider client={queryClient}>
+        <RevokeSessionButton session={session} />
+      </QueryClientProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
+    await waitFor(() => expect(authState.getStatus()).toBe('anonymous'), { timeout: 2000 });
+    expect(refreshCalls).toBe(1);
   });
 });

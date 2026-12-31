@@ -1,5 +1,6 @@
 # Claude Code local config (agents, skills)
 .claude/
+CLAUDE.md
 
 # OS
 .DS_Store

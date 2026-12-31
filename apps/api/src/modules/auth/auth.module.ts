@@ -8,8 +8,8 @@ import { SessionsModule, SessionsService } from '../sessions/index.js';
 import { TwoFactorModule, TwoFactorService } from '../two-factor/index.js';
 import { SecondFactorBudget, UsersModule, UsersRepository } from '../users/index.js';
 import { AuthService } from './application/auth.service.js';
-import { ChallengesRepository } from './application/challenges.repository.js';
-import { PrismaChallengesRepository } from './infrastructure/prisma-challenges.repository.js';
+import { TwoFactorChallengesRepository } from './application/two-factor-challenges.repository.js';
+import { PrismaTwoFactorChallengesRepository } from './infrastructure/prisma-two-factor-challenges.repository.js';
 import { AuthController } from './presentation/auth.controller.js';
 
 @Module({
@@ -17,8 +17,8 @@ import { AuthController } from './presentation/auth.controller.js';
   controllers: [AuthController],
   providers: [
     {
-      provide: ChallengesRepository,
-      useFactory: (db: Database) => new PrismaChallengesRepository(db),
+      provide: TwoFactorChallengesRepository,
+      useFactory: (db: Database) => new PrismaTwoFactorChallengesRepository(db),
       inject: [Database],
     },
     {
@@ -27,7 +27,7 @@ import { AuthController } from './presentation/auth.controller.js';
         users: UsersRepository,
         sessions: SessionsService,
         twoFactor: TwoFactorService,
-        challenges: ChallengesRepository,
+        challenges: TwoFactorChallengesRepository,
         budget: SecondFactorBudget,
         hasher: PasswordHasher,
         unitOfWork: UnitOfWork,
@@ -53,7 +53,7 @@ import { AuthController } from './presentation/auth.controller.js';
         UsersRepository,
         SessionsService,
         TwoFactorService,
-        ChallengesRepository,
+        TwoFactorChallengesRepository,
         SecondFactorBudget,
         PasswordHasher,
         UnitOfWork,

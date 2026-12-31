@@ -15,7 +15,7 @@ import { assertAcceptablePassword } from '../../../common/security/password-poli
 import type { IssuedSession, SessionsService } from '../../sessions/index.js';
 import type { TwoFactorService } from '../../two-factor/index.js';
 import type { SecondFactorBudget, UsersRepository } from '../../users/index.js';
-import type { ChallengesRepository } from './challenges.repository.js';
+import type { TwoFactorChallengesRepository } from './two-factor-challenges.repository.js';
 
 const MAX_CHALLENGE_ATTEMPTS = 5;
 const CHALLENGE_RETENTION_MS = 7 * 86_400_000;
@@ -29,7 +29,7 @@ export class AuthService {
     private readonly users: UsersRepository,
     private readonly sessions: SessionsService,
     private readonly twoFactor: TwoFactorService,
-    private readonly challenges: ChallengesRepository,
+    private readonly challenges: TwoFactorChallengesRepository,
     private readonly budget: SecondFactorBudget,
     private readonly hasher: PasswordHasher,
     private readonly unitOfWork: UnitOfWork,

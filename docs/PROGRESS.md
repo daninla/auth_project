@@ -44,3 +44,7 @@ Status: implemented, tested and independently reviewed (no critical or high find
 - Unresolved: two product choices in PLAN.md; folder is not yet a git repository; Vitest 5 + Nest DI and Prisma partial indexes unverified until phases 1–2.
 
 Update this file after each completed work unit: date, changes, tests run, unresolved issues.
+
+### 2026-12-31 — Rename challenges repository
+- `ChallengesRepository` is now `TwoFactorChallengesRepository` (Prisma adapter and file names too). No behaviour change.
+- Observed: `pnpm typecheck` and `pnpm lint` clean; API tests 12 files, 99 passed.

@@ -7,7 +7,7 @@ export interface Challenge {
   usedAt: Date | null;
 }
 
-export abstract class ChallengesRepository {
+export abstract class TwoFactorChallengesRepository {
   abstract create(data: {
     userId: string;
     tokenHash: Uint8Array<ArrayBuffer>;

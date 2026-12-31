@@ -1,12 +1,15 @@
 import type { Database } from '../../../platform/database/database.js';
-import { ChallengesRepository, type Challenge } from '../application/challenges.repository.js';
+import {
+  TwoFactorChallengesRepository,
+  type Challenge,
+} from '../application/two-factor-challenges.repository.js';
 
-export class PrismaChallengesRepository extends ChallengesRepository {
+export class PrismaTwoFactorChallengesRepository extends TwoFactorChallengesRepository {
   constructor(private readonly db: Database) {
     super();
   }
 
-  async create(data: Parameters<ChallengesRepository['create']>[0]): Promise<void> {
+  async create(data: Parameters<TwoFactorChallengesRepository['create']>[0]): Promise<void> {
     await this.db.client.loginChallenge.create({ data });
   }
 

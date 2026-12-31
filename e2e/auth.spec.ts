@@ -120,6 +120,16 @@ test('change password, then recover with a reset link', async ({ page, browser }
   await other.reload();
   await expect(other.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 
+  // The new password works and the old one does not.
+  await other.getByLabel('Email').fill(email);
+  await other.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await other.getByRole('button', { name: 'Sign in' }).click();
+  await expect(other.getByText('Invalid email or password')).toBeVisible();
+  await other.getByLabel('Password', { exact: true }).fill(NEW_PASSWORD);
+  await other.getByRole('button', { name: 'Sign in' }).click();
+  await expect(securityHeading(other)).toBeVisible();
+  await other.getByRole('button', { name: 'Sign out' }).click();
+
   await other.getByRole('link', { name: 'Forgot password?' }).click();
   await expect(other.getByRole('heading', { name: 'Reset your password' })).toBeVisible();
   await other.getByLabel('Email').fill(email);

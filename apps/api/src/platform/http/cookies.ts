@@ -19,6 +19,11 @@ export class RefreshCookie {
   }
 
   private base(): CookieOptions {
-    return { httpOnly: true, sameSite: 'strict', secure: this.config.secureCookies, path: COOKIE_PATH };
+    return {
+      httpOnly: true,
+      sameSite: 'strict',
+      secure: this.config.secureCookies,
+      path: COOKIE_PATH,
+    };
   }
 }

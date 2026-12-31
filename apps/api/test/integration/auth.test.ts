@@ -12,14 +12,19 @@ describe('registration', () => {
     const response = await t.post('/auth/register', { email, password: PASSWORD }).expect(201);
     expect(response.body.user).toMatchObject({ email });
     expect(response.headers['set-cookie']).toBeUndefined();
-    const user = await t.db.user.findUniqueOrThrow({ where: { email }, include: { sessions: true } });
+    const user = await t.db.user.findUniqueOrThrow({
+      where: { email },
+      include: { sessions: true },
+    });
     expect(user.passwordHash).toMatch(/^\$argon2id\$/);
     expect(user.sessions).toHaveLength(0);
   });
 
   it('rejects the same address in another case or with spaces', async () => {
     const email = await t.register();
-    const response = await t.post('/auth/register', { email: `  ${email.toUpperCase()} `, password: PASSWORD }).expect(409);
+    const response = await t
+      .post('/auth/register', { email: `  ${email.toUpperCase()} `, password: PASSWORD })
+      .expect(409);
     expect(response.body.error.code).toBe('EMAIL_TAKEN');
   });
 
@@ -61,8 +66,12 @@ describe('login', () => {
   it('answers identically for a wrong password and an unknown email, creating nothing', async () => {
     const email = await t.register();
     const before = await t.db.session.count();
-    const wrong = await t.post('/auth/login', { email, password: 'wrong password here' }).expect(401);
-    const unknown = await t.post('/auth/login', { email: t.newEmail(), password: PASSWORD }).expect(401);
+    const wrong = await t
+      .post('/auth/login', { email, password: 'wrong password here' })
+      .expect(401);
+    const unknown = await t
+      .post('/auth/login', { email: t.newEmail(), password: PASSWORD })
+      .expect(401);
     const strip = (body: { error: { requestId: string } }) => ({ ...body.error, requestId: '' });
     expect(strip(wrong.body)).toEqual(strip(unknown.body));
     expect(wrong.headers['set-cookie']).toBeUndefined();
@@ -75,7 +84,11 @@ describe('request protection', () => {
     const send = () => request(t.server).post('/api/v1/auth/login');
     const body = { email: t.newEmail(), password: PASSWORD };
     await send().set('X-CSRF-Protection', '1').send(body).expect(403);
-    await send().set('Origin', 'https://evil.example').set('X-CSRF-Protection', '1').send(body).expect(403);
+    await send()
+      .set('Origin', 'https://evil.example')
+      .set('X-CSRF-Protection', '1')
+      .send(body)
+      .expect(403);
     const response = await send().set('Origin', ORIGIN).send(body).expect(403);
     expect(response.body.error.code).toBe('CSRF_REJECTED');
   });

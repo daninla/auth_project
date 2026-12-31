@@ -26,13 +26,21 @@ export class PasswordService {
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: Clock,
     private readonly log: SecurityLog,
-    private readonly settings: { resetTtlSeconds: number; webOrigin: string; onDeliveryError: () => void },
+    private readonly settings: {
+      resetTtlSeconds: number;
+      webOrigin: string;
+      onDeliveryError: () => void;
+    },
   ) {}
 
   async change(auth: AuthContext, input: ChangePasswordInput): Promise<IssuedSession> {
     const user = await this.users.findById(auth.userId);
-    const invalid = new AppError('INVALID_CREDENTIALS', { status: 403, message: 'Incorrect password' });
-    if (!user || !(await this.hasher.verify(user.passwordHash, input.currentPassword))) throw invalid;
+    const invalid = new AppError('INVALID_CREDENTIALS', {
+      status: 403,
+      message: 'Incorrect password',
+    });
+    if (!user || !(await this.hasher.verify(user.passwordHash, input.currentPassword)))
+      throw invalid;
     if (input.newPassword === input.currentPassword) throw new AppError('PASSWORD_UNCHANGED');
     assertAcceptablePassword(input.newPassword, user.email, 'newPassword');
     const hash = await this.hasher.hash(input.newPassword);
@@ -71,7 +79,10 @@ export class PasswordService {
     this.log.record('password_reset_requested', { userId: user.id });
     try {
       // The token travels in the fragment so it never reaches server or proxy logs.
-      await this.delivery.deliver(user.email, `${this.settings.webOrigin}/reset-password#token=${token}`);
+      await this.delivery.deliver(
+        user.email,
+        `${this.settings.webOrigin}/reset-password#token=${token}`,
+      );
     } catch {
       this.settings.onDeliveryError();
     }
@@ -90,7 +101,8 @@ export class PasswordService {
     await this.unitOfWork.run(async () => {
       await this.users.lock(user.id);
       const now = this.clock.now();
-      if (!(await this.resetTokens.consume(found.id, now))) throw new AppError('RESET_TOKEN_INVALID');
+      if (!(await this.resetTokens.consume(found.id, now)))
+        throw new AppError('RESET_TOKEN_INVALID');
       await this.users.changePassword(user.id, hash);
       await this.resetTokens.invalidateLive(user.id, now);
       await this.sessions.revokeAll(user.id, 'PASSWORD_RESET');

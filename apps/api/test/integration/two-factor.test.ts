@@ -35,7 +35,9 @@ describe('setup', () => {
     expect(me.body.twoFactorEnabled).toBe(false);
     await t.login(account.email);
 
-    const bad = await t.post('/2fa/confirm', { code: WRONG }, { token: account.accessToken }).expect(403);
+    const bad = await t
+      .post('/2fa/confirm', { code: WRONG }, { token: account.accessToken })
+      .expect(403);
     expect(bad.body.error.code).toBe('INVALID_CODE');
   });
 
@@ -58,7 +60,9 @@ describe('setup', () => {
     await reauth(account, withPassword).expect(200);
     const setup = await t.post('/2fa/setup', {}, { token: account.accessToken }).expect(200);
     const secret = setup.body.secret as string;
-    const foreign = await t.post('/2fa/confirm', { code: t.totp(secret) }, { token: other.accessToken }).expect(409);
+    const foreign = await t
+      .post('/2fa/confirm', { code: t.totp(secret) }, { token: other.accessToken })
+      .expect(409);
     expect(foreign.body.error.code).toBe('SETUP_NOT_PENDING');
     t.clock.advance(601);
     const late = await t.login(account.email);
@@ -70,7 +74,9 @@ describe('two-factor login', () => {
   it('gives only a limited challenge until the second factor is verified', async () => {
     const { account, secret } = await protectedAccount();
     const sessions = await t.db.session.count();
-    const response = await t.post('/auth/login', { email: account.email, password: PASSWORD }).expect(200);
+    const response = await t
+      .post('/auth/login', { email: account.email, password: PASSWORD })
+      .expect(200);
     expect(response.body.status).toBe('2fa_required');
     expect(response.body.accessToken).toBeUndefined();
     expect(response.headers['set-cookie']).toBeUndefined();
@@ -117,8 +123,14 @@ describe('two-factor login', () => {
 
   it('enforces a per-user failure budget that new challenges do not reset', async () => {
     const { account, secret } = await protectedAccount();
-    const challenges = [await t.challenge(account.email), await t.challenge(account.email), await t.challenge(account.email)];
-    const responses = await Promise.all(Array.from({ length: 15 }, (_, i) => verify(challenges[i % 3]!, WRONG)));
+    const challenges = [
+      await t.challenge(account.email),
+      await t.challenge(account.email),
+      await t.challenge(account.email),
+    ];
+    const responses = await Promise.all(
+      Array.from({ length: 15 }, (_, i) => verify(challenges[i % 3]!, WRONG)),
+    );
     expect(responses.filter((r) => r.body.error.code === 'INVALID_CODE')).toHaveLength(10);
     const blocked = await verify(await t.challenge(account.email), t.totp(secret)).expect(429);
     expect(blocked.headers['retry-after']).toBeDefined();
@@ -131,7 +143,11 @@ describe('two-factor login', () => {
     const session = await verify(await t.challenge(account.email), t.totp(secret)).expect(200);
     const challenge = await t.challenge(account.email);
     await t
-      .post('/password/change', { currentPassword: PASSWORD, newPassword: 'a brand new passphrase' }, { token: session.body.accessToken as string })
+      .post(
+        '/password/change',
+        { currentPassword: PASSWORD, newPassword: 'a brand new passphrase' },
+        { token: session.body.accessToken as string },
+      )
       .expect(200);
     await verify(challenge, t.totp(secret)).expect(401);
   });
@@ -163,15 +179,23 @@ describe('sensitive changes', () => {
   it('regenerates codes, invalidating the old set', async () => {
     const { account, secret, backupCodes } = await protectedAccount();
     await reauth(account, { method: 'totp', code: t.totp(secret) }).expect(200);
-    const response = await t.post('/2fa/backup-codes/regenerate', {}, { token: account.accessToken }).expect(200);
+    const response = await t
+      .post('/2fa/backup-codes/regenerate', {}, { token: account.accessToken })
+      .expect(200);
     expect(response.body.backupCodes).toHaveLength(10);
     await verify(await t.challenge(account.email), backupCodes[0]!, 'backup_code').expect(401);
-    await verify(await t.challenge(account.email), response.body.backupCodes[0] as string, 'backup_code').expect(200);
+    await verify(
+      await t.challenge(account.email),
+      response.body.backupCodes[0] as string,
+      'backup_code',
+    ).expect(200);
   });
 
   it('does not reuse a TOTP step for re-authentication', async () => {
     const { account, secret } = await protectedAccount();
-    const response = await reauth(account, { method: 'totp', code: currentCode(secret) }).expect(403);
+    const response = await reauth(account, { method: 'totp', code: currentCode(secret) }).expect(
+      403,
+    );
     expect(response.body.error.code).toBe('INVALID_CODE');
   });
 
@@ -193,7 +217,9 @@ describe('sensitive changes', () => {
     await t.post('/password/forgot', { email: account.email }).expect(202);
     const token = (await t.resetTokenFor(account.email))!;
     await t.post('/password/reset', { token, newPassword: 'a brand new passphrase' }).expect(204);
-    const response = await t.post('/auth/login', { email: account.email, password: 'a brand new passphrase' }).expect(200);
+    const response = await t
+      .post('/auth/login', { email: account.email, password: 'a brand new passphrase' })
+      .expect(200);
     expect(response.body.status).toBe('2fa_required');
   });
 });

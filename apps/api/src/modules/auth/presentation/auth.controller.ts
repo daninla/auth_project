@@ -15,7 +15,13 @@ import type { Request, Response } from 'express';
 import { Clock } from '../../../common/clock.js';
 import type { AuthContext, ClientInfo } from '../../../common/request-context.js';
 import { REFRESH_COOKIE, RefreshCookie } from '../../../platform/http/cookies.js';
-import { Client, CookieEndpoint, CurrentAuth, Public, RateLimit } from '../../../platform/http/decorators.js';
+import {
+  Client,
+  CookieEndpoint,
+  CurrentAuth,
+  Public,
+  RateLimit,
+} from '../../../platform/http/decorators.js';
 import { ZodPipe } from '../../../platform/http/zod.pipe.js';
 import { SessionsService, type IssuedSession } from '../../sessions/index.js';
 import { AuthService } from '../application/auth.service.js';
@@ -45,7 +51,10 @@ export class AuthController {
   @HttpCode(200)
   @Public()
   @CookieEndpoint()
-  @RateLimit({ limit: 5, windowSeconds: 60, by: 'ip+email' }, { limit: 30, windowSeconds: 3600, by: 'email' })
+  @RateLimit(
+    { limit: 5, windowSeconds: 60, by: 'ip+email' },
+    { limit: 30, windowSeconds: 3600, by: 'email' },
+  )
   async login(
     @Body(new ZodPipe(loginSchema)) body: LoginInput,
     @Client() client: ClientInfo,
@@ -75,7 +84,10 @@ export class AuthController {
   @Public()
   @CookieEndpoint()
   @RateLimit({ limit: 30, windowSeconds: 60, by: 'ip' })
-  async refresh(@Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<Tokens> {
+  async refresh(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<Tokens> {
     return this.deliver(response, await this.sessions.refresh(refreshTokenOf(request)));
   }
 
@@ -84,7 +96,10 @@ export class AuthController {
   @Public()
   @CookieEndpoint()
   @RateLimit({ limit: 30, windowSeconds: 60, by: 'ip' })
-  async logout(@Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<void> {
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
     await this.sessions.endByRefreshToken(refreshTokenOf(request));
     this.cookie.clear(response);
   }

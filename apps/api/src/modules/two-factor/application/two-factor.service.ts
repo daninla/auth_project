@@ -35,7 +35,10 @@ export class TwoFactorService {
 
   async status(userId: string): Promise<{ enabled: boolean; backupCodesRemaining: number }> {
     const enabled = await this.isEnabled(userId);
-    return { enabled, backupCodesRemaining: enabled ? await this.repository.countUnusedBackupCodes(userId) : 0 };
+    return {
+      enabled,
+      backupCodesRemaining: enabled ? await this.repository.countUnusedBackupCodes(userId) : 0,
+    };
   }
 
   clearPending(userId: string): Promise<void> {
@@ -58,12 +61,18 @@ export class TwoFactorService {
     return this.unitOfWork.run(async () => {
       const user = await this.lockUser(auth.userId);
       const session = await this.sessions.lockCurrent(auth);
-      if ((await this.repository.lock(user.id))?.enabledAt) throw new AppError('TWO_FACTOR_ALREADY_ENABLED');
+      if ((await this.repository.lock(user.id))?.enabledAt)
+        throw new AppError('TWO_FACTOR_ALREADY_ENABLED');
       await this.sessions.consumeReauth(session, ['PASSWORD']);
 
       const secret = generateTotpSecret();
       const expiresAt = new Date(this.clock.now().getTime() + this.settings.setupTtlSeconds * 1000);
-      await this.repository.savePending(user.id, this.cipher.encrypt(secret, aad(user.id)), expiresAt, session.id);
+      await this.repository.savePending(
+        user.id,
+        this.cipher.encrypt(secret, aad(user.id)),
+        expiresAt,
+        session.id,
+      );
       return {
         secret,
         otpauthUri: otpauthUri(secret, user.email, this.settings.issuer),

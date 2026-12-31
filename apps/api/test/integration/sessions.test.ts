@@ -69,8 +69,13 @@ describe('logout and session management', () => {
 
     const page = await t.get('/sessions?limit=1', second.accessToken).expect(200);
     expect(page.body.items).toMatchObject([{ current: true, status: 'active' }]);
-    const next = await t.get(`/sessions?limit=1&cursor=${page.body.nextCursor}`, second.accessToken).expect(200);
-    expect(next.body).toMatchObject({ items: [{ current: false, status: 'revoked' }], nextCursor: null });
+    const next = await t
+      .get(`/sessions?limit=1&cursor=${page.body.nextCursor}`, second.accessToken)
+      .expect(200);
+    expect(next.body).toMatchObject({
+      items: [{ current: false, status: 'revoked' }],
+      nextCursor: null,
+    });
   });
 
   it('revokes one session and rejects it immediately', async () => {
@@ -89,7 +94,9 @@ describe('logout and session management', () => {
   it('logs out other devices only', async () => {
     const account = await t.signUp();
     const other = await t.login(account.email);
-    const response = await t.post('/auth/logout-others', {}, { token: account.accessToken }).expect(200);
+    const response = await t
+      .post('/auth/logout-others', {}, { token: account.accessToken })
+      .expect(200);
     expect(response.body.revokedCount).toBe(1);
     await t.get('/users/me', other.accessToken).expect(401);
     await t.get('/users/me', account.accessToken).expect(200);

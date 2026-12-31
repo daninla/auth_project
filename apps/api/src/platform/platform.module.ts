@@ -1,4 +1,10 @@
-import { Global, Module, type DynamicModule, type OnApplicationShutdown, Inject } from '@nestjs/common';
+import {
+  Global,
+  Module,
+  type DynamicModule,
+  type OnApplicationShutdown,
+  Inject,
+} from '@nestjs/common';
 import { Clock, SystemClock } from '../common/clock.js';
 import { UnitOfWork } from '../common/unit-of-work.js';
 import { AppConfig } from './config/config.js';
@@ -30,7 +36,10 @@ export class PlatformModule implements OnApplicationShutdown {
           parallelism: env.ARGON2_PARALLELISM,
         }),
       },
-      { provide: SecretCipher, useValue: new SecretCipher(env.TOTP_ENCRYPTION_KEYS, env.TOTP_ACTIVE_KEY_ID) },
+      {
+        provide: SecretCipher,
+        useValue: new SecretCipher(env.TOTP_ENCRYPTION_KEYS, env.TOTP_ACTIVE_KEY_ID),
+      },
       {
         provide: AccessTokenService,
         useValue: new AccessTokenService(

@@ -15,7 +15,11 @@ import { SessionsController } from './presentation/sessions.controller.js';
   imports: [UsersModule],
   controllers: [SessionsController],
   providers: [
-    { provide: SessionsRepository, useFactory: (db: Database) => new PrismaSessionsRepository(db), inject: [Database] },
+    {
+      provide: SessionsRepository,
+      useFactory: (db: Database) => new PrismaSessionsRepository(db),
+      inject: [Database],
+    },
     {
       provide: SessionsService,
       useFactory: (
@@ -33,7 +37,15 @@ import { SessionsController } from './presentation/sessions.controller.js';
           reauthTtlSeconds: env.REAUTH_TTL_SECONDS,
           retentionDays: env.SESSION_RETENTION_DAYS,
         }),
-      inject: [SessionsRepository, UsersRepository, UnitOfWork, AccessTokenService, Clock, SecurityLog, AppConfig],
+      inject: [
+        SessionsRepository,
+        UsersRepository,
+        UnitOfWork,
+        AccessTokenService,
+        Clock,
+        SecurityLog,
+        AppConfig,
+      ],
     },
   ],
   exports: [SessionsService],

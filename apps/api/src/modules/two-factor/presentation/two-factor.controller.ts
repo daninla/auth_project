@@ -21,7 +21,10 @@ export class TwoFactorController {
   @Post('confirm')
   @HttpCode(200)
   @RateLimit(FIVE_PER_15_MIN)
-  confirm(@CurrentAuth() auth: AuthContext, @Body(new ZodPipe(confirmTwoFactorSchema)) body: ConfirmTwoFactorInput) {
+  confirm(
+    @CurrentAuth() auth: AuthContext,
+    @Body(new ZodPipe(confirmTwoFactorSchema)) body: ConfirmTwoFactorInput,
+  ) {
     return this.twoFactor.confirm(auth, body.code);
   }
 

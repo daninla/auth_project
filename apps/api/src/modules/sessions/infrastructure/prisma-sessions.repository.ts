@@ -1,7 +1,16 @@
 import type { Prisma } from '../../../generated/prisma/client.js';
 import type { Database } from '../../../platform/database/database.js';
-import { SessionsRepository, type NewSession, type SessionSelector } from '../application/sessions.repository.js';
-import type { ReauthMethod, RefreshTokenRecord, RevokeReason, SessionRecord } from '../domain/session.js';
+import {
+  SessionsRepository,
+  type NewSession,
+  type SessionSelector,
+} from '../application/sessions.repository.js';
+import type {
+  ReauthMethod,
+  RefreshTokenRecord,
+  RevokeReason,
+  SessionRecord,
+} from '../domain/session.js';
 
 export class PrismaSessionsRepository extends SessionsRepository {
   constructor(private readonly db: Database) {
@@ -9,7 +18,9 @@ export class PrismaSessionsRepository extends SessionsRepository {
   }
 
   create({ now, ...data }: NewSession): Promise<SessionRecord> {
-    return this.db.client.session.create({ data: { ...data, createdAt: now, lastActivityAt: now } });
+    return this.db.client.session.create({
+      data: { ...data, createdAt: now, lastActivityAt: now },
+    });
   }
 
   findById(id: string): Promise<SessionRecord | null> {
@@ -84,7 +95,12 @@ export class PrismaSessionsRepository extends SessionsRepository {
     return tokenVersion;
   }
 
-  async insertToken(sessionId: string, tokenHash: Uint8Array<ArrayBuffer>, expiresAt: Date, now: Date): Promise<string> {
+  async insertToken(
+    sessionId: string,
+    tokenHash: Uint8Array<ArrayBuffer>,
+    expiresAt: Date,
+    now: Date,
+  ): Promise<string> {
     const { id } = await this.db.client.refreshToken.create({
       data: { sessionId, tokenHash, expiresAt, createdAt: now },
       select: { id: true },
@@ -109,7 +125,10 @@ export class PrismaSessionsRepository extends SessionsRepository {
   }
 
   async linkReplacement(id: string, replacementId: string): Promise<void> {
-    await this.db.client.refreshToken.update({ where: { id }, data: { replacedById: replacementId } });
+    await this.db.client.refreshToken.update({
+      where: { id },
+      data: { replacedById: replacementId },
+    });
   }
 
   async revokeLiveTokens(sessionId: string, now: Date): Promise<void> {
@@ -125,7 +144,9 @@ export class PrismaSessionsRepository extends SessionsRepository {
       select: { id: true },
       take: batch,
     });
-    const { count } = await this.db.client.session.deleteMany({ where: { id: { in: rows.map((r) => r.id) } } });
+    const { count } = await this.db.client.session.deleteMany({
+      where: { id: { in: rows.map((r) => r.id) } },
+    });
     return count;
   }
 }

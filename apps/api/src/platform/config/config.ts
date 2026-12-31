@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-const integer = (fallback: number, min: number) => z.coerce.number().int().min(min).default(fallback);
+const integer = (fallback: number, min: number) =>
+  z.coerce.number().int().min(min).default(fallback);
 
 const schema = z
   .object({
@@ -14,8 +15,12 @@ const schema = z
     JWT_AUDIENCE: z.string().default('auth-web'),
     TOTP_ENCRYPTION_KEYS: z.string().transform((value, ctx) => {
       try {
-        const keys = z.record(z.string().regex(/^[A-Za-z0-9_-]+$/), z.base64()).parse(JSON.parse(value));
-        const decoded = new Map(Object.entries(keys).map(([id, key]) => [id, Buffer.from(key, 'base64')]));
+        const keys = z
+          .record(z.string().regex(/^[A-Za-z0-9_-]+$/), z.base64())
+          .parse(JSON.parse(value));
+        const decoded = new Map(
+          Object.entries(keys).map(([id, key]) => [id, Buffer.from(key, 'base64')]),
+        );
         if ([...decoded.values()].every((key) => key.length === 32)) return decoded;
       } catch {
         // reported below without echoing the value
@@ -43,13 +48,16 @@ const schema = z
     RATE_LIMIT_MULTIPLIER: integer(1, 1),
   })
   .superRefine((env, ctx) => {
-    const issue = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+    const issue = (path: string, message: string) =>
+      ctx.addIssue({ code: 'custom', path: [path], message });
     if (!env.TOTP_ENCRYPTION_KEYS.has(env.TOTP_ACTIVE_KEY_ID)) {
       issue('TOTP_ACTIVE_KEY_ID', 'is not present in TOTP_ENCRYPTION_KEYS');
     }
     if (env.NODE_ENV !== 'production') return;
-    if (env.PASSWORD_RESET_DELIVERY === 'file') issue('PASSWORD_RESET_DELIVERY', 'file delivery is for development only');
-    if (env.TRUST_PROXY_HOPS === undefined) issue('TRUST_PROXY_HOPS', 'must be set explicitly in production');
+    if (env.PASSWORD_RESET_DELIVERY === 'file')
+      issue('PASSWORD_RESET_DELIVERY', 'file delivery is for development only');
+    if (env.TRUST_PROXY_HOPS === undefined)
+      issue('TRUST_PROXY_HOPS', 'must be set explicitly in production');
     if (env.RATE_LIMIT_MULTIPLIER !== 1) issue('RATE_LIMIT_MULTIPLIER', 'must be 1 in production');
   });
 
@@ -70,7 +78,9 @@ export class AppConfig {
   static load(source: NodeJS.ProcessEnv): AppConfig {
     const parsed = schema.safeParse(source);
     if (!parsed.success) {
-      const problems = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
+      const problems = parsed.error.issues
+        .map((i) => `${i.path.join('.')}: ${i.message}`)
+        .join('; ');
       throw new Error(`Invalid configuration: ${problems}`);
     }
     const env = parsed.data;

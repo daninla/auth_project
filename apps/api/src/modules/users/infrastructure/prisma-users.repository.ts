@@ -44,7 +44,11 @@ export class PrismaUsersRepository extends UsersRepository {
     });
   }
 
-  async saveSecondFactorBudget(id: string, failed: number, windowStartedAt: Date | null): Promise<void> {
+  async saveSecondFactorBudget(
+    id: string,
+    failed: number,
+    windowStartedAt: Date | null,
+  ): Promise<void> {
     await this.db.client.user.update({
       where: { id },
       data: { mfaFailedCount: failed, mfaWindowStartedAt: windowStartedAt },

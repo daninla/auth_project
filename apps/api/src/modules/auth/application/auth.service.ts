@@ -39,7 +39,10 @@ export class AuthService {
     private readonly settings: { challengeTtlSeconds: number },
   ) {}
 
-  async register({ email, password }: RegisterInput, client: ClientInfo): Promise<RegisterResponse> {
+  async register(
+    { email, password }: RegisterInput,
+    client: ClientInfo,
+  ): Promise<RegisterResponse> {
     assertAcceptablePassword(password, email);
     const user = await this.users.create(email, await this.hasher.hash(password));
     this.log.record('registered', { userId: user.id, ip: client.ip });
@@ -55,7 +58,9 @@ export class AuthService {
       this.log.record('login_failed', { userId: user?.id, ip: client.ip });
       throw new AppError('INVALID_CREDENTIALS');
     }
-    const upgradedHash = this.hasher.needsRehash(user.passwordHash) ? await this.hasher.hash(password) : null;
+    const upgradedHash = this.hasher.needsRehash(user.passwordHash)
+      ? await this.hasher.hash(password)
+      : null;
 
     const outcome = await this.unitOfWork.run<LoginOutcome>(async () => {
       // A concurrent password change or reset must not be followed by a new session.
@@ -77,9 +82,14 @@ export class AuthService {
         createdAt: now,
         expiresAt: new Date(now.getTime() + this.settings.challengeTtlSeconds * 1000),
       });
-      return { status: '2fa_required', challengeToken, expiresIn: this.settings.challengeTtlSeconds };
+      return {
+        status: '2fa_required',
+        challengeToken,
+        expiresIn: this.settings.challengeTtlSeconds,
+      };
     });
-    if (outcome.status === 'authenticated') this.log.record('login_succeeded', { userId: user.id, ip: client.ip });
+    if (outcome.status === 'authenticated')
+      this.log.record('login_succeeded', { userId: user.id, ip: client.ip });
     return outcome;
   }
 
@@ -135,7 +145,10 @@ export class AuthService {
 
   private async reauthenticateWithPassword(auth: AuthContext, password: string): Promise<Date> {
     const user = await this.users.findById(auth.userId);
-    const invalid = new AppError('INVALID_CREDENTIALS', { status: 403, message: 'Incorrect password' });
+    const invalid = new AppError('INVALID_CREDENTIALS', {
+      status: 403,
+      message: 'Incorrect password',
+    });
     if (!user || !(await this.hasher.verify(user.passwordHash, password))) throw invalid;
 
     return this.unitOfWork.run(async () => {

@@ -15,12 +15,16 @@ export class PrismaChallengesRepository extends ChallengesRepository {
   }
 
   async lock(id: string): Promise<Challenge | null> {
-    await this.db.client.$queryRaw`SELECT 1 FROM login_challenges WHERE id = ${id}::uuid FOR UPDATE`;
+    await this.db.client
+      .$queryRaw`SELECT 1 FROM login_challenges WHERE id = ${id}::uuid FOR UPDATE`;
     return this.db.client.loginChallenge.findUnique({ where: { id } });
   }
 
   async recordFailure(id: string): Promise<void> {
-    await this.db.client.loginChallenge.update({ where: { id }, data: { failedAttempts: { increment: 1 } } });
+    await this.db.client.loginChallenge.update({
+      where: { id },
+      data: { failedAttempts: { increment: 1 } },
+    });
   }
 
   async markUsed(id: string, now: Date): Promise<boolean> {

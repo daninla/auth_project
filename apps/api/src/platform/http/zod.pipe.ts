@@ -9,7 +9,10 @@ export class ZodPipe<T extends z.ZodType> implements PipeTransform<unknown, z.ou
     const result = this.schema.safeParse(value ?? {});
     if (result.success) return result.data;
     throw new AppError('VALIDATION_ERROR', {
-      details: result.error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
+      details: result.error.issues.map((issue) => ({
+        path: issue.path.join('.'),
+        message: issue.message,
+      })),
     });
   }
 }

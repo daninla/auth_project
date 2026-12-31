@@ -28,7 +28,9 @@ export class RateLimiter {
     }
     window.count += 1;
     if (window.count > limit * this.config.env.RATE_LIMIT_MULTIPLIER) {
-      throw new AppError('RATE_LIMITED', { retryAfterSeconds: Math.ceil((window.resetAt - now) / 1000) });
+      throw new AppError('RATE_LIMITED', {
+        retryAfterSeconds: Math.ceil((window.resetAt - now) / 1000),
+      });
     }
   }
 
@@ -52,7 +54,8 @@ abstract class BaseRateGuard implements CanActivate {
 
   protected apply(context: ExecutionContext, wanted: (rule: RateRule) => boolean): void {
     const request = context.switchToHttp().getRequest<AppRequest>();
-    const rules = this.reflector.get<RateRule[] | undefined>(RATE_LIMIT_KEY, context.getHandler()) ?? [];
+    const rules =
+      this.reflector.get<RateRule[] | undefined>(RATE_LIMIT_KEY, context.getHandler()) ?? [];
     const route = `${context.getClass().name}.${context.getHandler().name}`;
     for (const rule of rules.filter(wanted)) {
       const subject = {
@@ -61,7 +64,11 @@ abstract class BaseRateGuard implements CanActivate {
         email: emailOf(request),
         'ip+email': `${request.ip ?? ''}|${emailOf(request)}`,
       }[rule.by];
-      this.limiter.consume(`${route}|${rule.by}|${rule.windowSeconds}|${subject}`, rule.limit, rule.windowSeconds);
+      this.limiter.consume(
+        `${route}|${rule.by}|${rule.windowSeconds}|${subject}`,
+        rule.limit,
+        rule.windowSeconds,
+      );
     }
   }
 }

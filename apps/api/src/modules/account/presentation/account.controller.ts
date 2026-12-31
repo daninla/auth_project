@@ -13,7 +13,12 @@ import type { Response } from 'express';
 import { Clock } from '../../../common/clock.js';
 import type { AuthContext } from '../../../common/request-context.js';
 import { RefreshCookie } from '../../../platform/http/cookies.js';
-import { CookieEndpoint, CurrentAuth, Public, RateLimit } from '../../../platform/http/decorators.js';
+import {
+  CookieEndpoint,
+  CurrentAuth,
+  Public,
+  RateLimit,
+} from '../../../platform/http/decorators.js';
 import { ZodPipe } from '../../../platform/http/zod.pipe.js';
 import { PasswordService } from '../application/password.service.js';
 import { ProfileService } from '../application/profile.service.js';
@@ -35,8 +40,13 @@ export class AccountController {
   @Post('password/forgot')
   @HttpCode(202)
   @Public()
-  @RateLimit({ limit: 3, windowSeconds: 3600, by: 'email' }, { limit: 10, windowSeconds: 3600, by: 'ip' })
-  async forgot(@Body(new ZodPipe(forgotPasswordSchema)) body: ForgotPasswordInput): Promise<MessageResponse> {
+  @RateLimit(
+    { limit: 3, windowSeconds: 3600, by: 'email' },
+    { limit: 10, windowSeconds: 3600, by: 'ip' },
+  )
+  async forgot(
+    @Body(new ZodPipe(forgotPasswordSchema)) body: ForgotPasswordInput,
+  ): Promise<MessageResponse> {
     await this.passwords.requestReset(body.email);
     return { message: 'If an account exists for this email, a reset link has been sent.' };
   }

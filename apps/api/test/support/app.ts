@@ -51,14 +51,23 @@ export async function createTestApp(overrides: Record<string, string> = {}) {
   const outbox = await mkdtemp(join(tmpdir(), 'auth-outbox-'));
   const clock = new TestClock();
   const config = AppConfig.load(testEnv({ DEV_OUTBOX_DIR: outbox, ...overrides }));
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(config, clock)] }).compile();
-  const app = moduleRef.createNestApplication<NestExpressApplication>({ bodyParser: false, logger: false });
+  const moduleRef = await Test.createTestingModule({
+    imports: [AppModule.register(config, clock)],
+  }).compile();
+  const app = moduleRef.createNestApplication<NestExpressApplication>({
+    bodyParser: false,
+    logger: false,
+  });
   setupApp(app, config);
   await app.listen(0);
   const server = app.getHttpServer() as Server;
   const db = app.get(Database).prisma;
 
-  const post = (path: string, body: object = {}, options: { token?: string; cookie?: string } = {}) => {
+  const post = (
+    path: string,
+    body: object = {},
+    options: { token?: string; cookie?: string } = {},
+  ) => {
     const call = request(server)
       .post(`/api/v1${path}`)
       .set('Origin', ORIGIN)
@@ -103,10 +112,18 @@ export async function createTestApp(overrides: Record<string, string> = {}) {
   };
 
   const enableTwoFactor = async (account: Account) => {
-    await post('/auth/reauthenticate', { method: 'password', password: PASSWORD }, { token: account.accessToken }).expect(200);
+    await post(
+      '/auth/reauthenticate',
+      { method: 'password', password: PASSWORD },
+      { token: account.accessToken },
+    ).expect(200);
     const setup = await post('/2fa/setup', {}, { token: account.accessToken }).expect(200);
     const secret = setup.body.secret as string;
-    const confirmed = await post('/2fa/confirm', { code: totp(secret) }, { token: account.accessToken }).expect(200);
+    const confirmed = await post(
+      '/2fa/confirm',
+      { code: totp(secret) },
+      { token: account.accessToken },
+    ).expect(200);
     return { secret, backupCodes: confirmed.body.backupCodes as string[] };
   };
   const challenge = async (email: string, password = PASSWORD) => {
@@ -117,7 +134,10 @@ export async function createTestApp(overrides: Record<string, string> = {}) {
   const resetTokenFor = async (email: string): Promise<string | undefined> => {
     const files = (await readdir(outbox)).sort().reverse();
     for (const file of files) {
-      const message = JSON.parse(await readFile(join(outbox, file), 'utf8')) as { email: string; link: string };
+      const message = JSON.parse(await readFile(join(outbox, file), 'utf8')) as {
+        email: string;
+        link: string;
+      };
       if (message.email === email) return message.link.split('#token=')[1];
     }
     return undefined;
@@ -128,7 +148,25 @@ export async function createTestApp(overrides: Record<string, string> = {}) {
     await rm(outbox, { recursive: true, force: true });
   };
 
-  return { app, server, db, clock, post, get, del, cookieOf, newEmail, register, login, signUp, totp, enableTwoFactor, challenge, resetTokenFor, close };
+  return {
+    app,
+    server,
+    db,
+    clock,
+    post,
+    get,
+    del,
+    cookieOf,
+    newEmail,
+    register,
+    login,
+    signUp,
+    totp,
+    enableTwoFactor,
+    challenge,
+    resetTokenFor,
+    close,
+  };
 }
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;

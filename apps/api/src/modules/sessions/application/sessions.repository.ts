@@ -1,4 +1,9 @@
-import type { ReauthMethod, RefreshTokenRecord, RevokeReason, SessionRecord } from '../domain/session.js';
+import type {
+  ReauthMethod,
+  RefreshTokenRecord,
+  RevokeReason,
+  SessionRecord,
+} from '../domain/session.js';
 
 export interface NewSession {
   userId: string;
@@ -29,7 +34,12 @@ export abstract class SessionsRepository {
   abstract extendIdle(sessionId: string, idleExpiresAt: Date, now: Date): Promise<void>;
   abstract bumpTokenVersion(sessionId: string): Promise<number>;
 
-  abstract insertToken(sessionId: string, hash: Uint8Array<ArrayBuffer>, expiresAt: Date, now: Date): Promise<string>;
+  abstract insertToken(
+    sessionId: string,
+    hash: Uint8Array<ArrayBuffer>,
+    expiresAt: Date,
+    now: Date,
+  ): Promise<string>;
   abstract findToken(hash: Uint8Array<ArrayBuffer>): Promise<RefreshTokenRecord | null>;
   /** True only for the single caller that consumed a live token. */
   abstract consumeToken(id: string, now: Date): Promise<boolean>;

@@ -18,7 +18,10 @@ export type SecurityEvent =
 export class SecurityLog {
   private readonly logger = new Logger('Security');
 
-  record(event: SecurityEvent, context: { userId?: string; sessionId?: string; ip?: string | null } = {}): void {
+  record(
+    event: SecurityEvent,
+    context: { userId?: string; sessionId?: string; ip?: string | null } = {},
+  ): void {
     this.logger.log(JSON.stringify({ event, ...context }));
   }
 }

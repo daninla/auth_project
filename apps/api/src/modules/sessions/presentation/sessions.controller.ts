@@ -15,7 +15,10 @@ export class SessionsController {
   ) {}
 
   @Get()
-  list(@CurrentAuth() auth: AuthContext, @Query(new ZodPipe(listSessionsQuerySchema)) query: ListSessionsQuery) {
+  list(
+    @CurrentAuth() auth: AuthContext,
+    @Query(new ZodPipe(listSessionsQuerySchema)) query: ListSessionsQuery,
+  ) {
     return this.sessions.list(auth, query);
   }
 

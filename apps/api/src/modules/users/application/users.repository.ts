@@ -11,5 +11,9 @@ export abstract class UsersRepository {
   abstract rehash(id: string, currentHash: string, newHash: string): Promise<void>;
   /** Stores a new password and bumps the credential version. */
   abstract changePassword(id: string, passwordHash: string): Promise<void>;
-  abstract saveSecondFactorBudget(id: string, failed: number, windowStartedAt: Date | null): Promise<void>;
+  abstract saveSecondFactorBudget(
+    id: string,
+    failed: number,
+    windowStartedAt: Date | null,
+  ): Promise<void>;
 }

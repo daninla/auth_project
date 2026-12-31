@@ -7,7 +7,11 @@ import { PrismaUsersRepository } from './infrastructure/prisma-users.repository.
 
 @Module({
   providers: [
-    { provide: UsersRepository, useFactory: (db: Database) => new PrismaUsersRepository(db), inject: [Database] },
+    {
+      provide: UsersRepository,
+      useFactory: (db: Database) => new PrismaUsersRepository(db),
+      inject: [Database],
+    },
     {
       provide: SecondFactorBudget,
       useFactory: (users: UsersRepository, clock: Clock) => new SecondFactorBudget(users, clock),

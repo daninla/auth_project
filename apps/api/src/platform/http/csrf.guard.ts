@@ -25,7 +25,8 @@ export class CsrfGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
-    if (usesCookie && request.get(CSRF_HEADER) !== CSRF_HEADER_VALUE) throw new AppError('CSRF_REJECTED');
+    if (usesCookie && request.get(CSRF_HEADER) !== CSRF_HEADER_VALUE)
+      throw new AppError('CSRF_REJECTED');
     return true;
   }
 }

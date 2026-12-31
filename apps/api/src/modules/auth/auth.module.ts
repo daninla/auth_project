@@ -17,7 +17,11 @@ import { AuthController } from './presentation/auth.controller.js';
   imports: [UsersModule, SessionsModule, TwoFactorModule],
   controllers: [AuthController],
   providers: [
-    { provide: ChallengesRepository, useFactory: (db: Database) => new PrismaChallengesRepository(db), inject: [Database] },
+    {
+      provide: ChallengesRepository,
+      useFactory: (db: Database) => new PrismaChallengesRepository(db),
+      inject: [Database],
+    },
     {
       provide: AuthService,
       useFactory: (
@@ -32,9 +36,20 @@ import { AuthController } from './presentation/auth.controller.js';
         log: SecurityLog,
         { env }: AppConfig,
       ) =>
-        new AuthService(users, sessions, twoFactor, challenges, budget, hasher, unitOfWork, clock, log, {
-          challengeTtlSeconds: env.CHALLENGE_TTL_SECONDS,
-        }),
+        new AuthService(
+          users,
+          sessions,
+          twoFactor,
+          challenges,
+          budget,
+          hasher,
+          unitOfWork,
+          clock,
+          log,
+          {
+            challengeTtlSeconds: env.CHALLENGE_TTL_SECONDS,
+          },
+        ),
       inject: [
         UsersRepository,
         SessionsService,

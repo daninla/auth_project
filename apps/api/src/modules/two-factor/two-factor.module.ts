@@ -16,7 +16,11 @@ import { TwoFactorController } from './presentation/two-factor.controller.js';
   imports: [UsersModule, SessionsModule],
   controllers: [TwoFactorController],
   providers: [
-    { provide: TwoFactorRepository, useFactory: (db: Database) => new PrismaTwoFactorRepository(db), inject: [Database] },
+    {
+      provide: TwoFactorRepository,
+      useFactory: (db: Database) => new PrismaTwoFactorRepository(db),
+      inject: [Database],
+    },
     {
       provide: TwoFactorService,
       useFactory: (

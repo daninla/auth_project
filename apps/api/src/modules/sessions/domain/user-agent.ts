@@ -16,7 +16,10 @@ const DEVICES: [RegExp, string][] = [
 ];
 
 /** Coarse labels for the session list; the raw header is not stored. */
-export function describeUserAgent(userAgent: string | null): { browser: string | null; deviceName: string | null } {
+export function describeUserAgent(userAgent: string | null): {
+  browser: string | null;
+  deviceName: string | null;
+} {
   const find = (table: [RegExp, string][]) =>
     table.find(([pattern]) => pattern.test(userAgent ?? ''))?.[1] ?? null;
   return { browser: find(BROWSERS), deviceName: find(DEVICES) };

@@ -11,7 +11,12 @@ export class AccessTokenService {
   private readonly key: Uint8Array;
 
   constructor(
-    private readonly options: { secret: string; issuer: string; audience: string; ttlSeconds: number },
+    private readonly options: {
+      secret: string;
+      issuer: string;
+      audience: string;
+      ttlSeconds: number;
+    },
     private readonly clock: Clock,
   ) {
     this.key = new TextEncoder().encode(options.secret);
@@ -43,7 +48,8 @@ export class AccessTokenService {
         requiredClaims: ['sub', 'sid', 'ver', 'exp'],
       });
       const { sub, sid, ver } = payload;
-      if (typeof sub !== 'string' || typeof sid !== 'string' || typeof ver !== 'number') return null;
+      if (typeof sub !== 'string' || typeof sid !== 'string' || typeof ver !== 'number')
+        return null;
       return { userId: sub, sessionId: sid, version: ver };
     } catch {
       return null;

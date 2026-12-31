@@ -20,11 +20,17 @@ import { AccountController } from './presentation/account.controller.js';
   imports: [UsersModule, SessionsModule, TwoFactorModule],
   controllers: [AccountController],
   providers: [
-    { provide: ResetTokensRepository, useFactory: (db: Database) => new PrismaResetTokensRepository(db), inject: [Database] },
+    {
+      provide: ResetTokensRepository,
+      useFactory: (db: Database) => new PrismaResetTokensRepository(db),
+      inject: [Database],
+    },
     {
       provide: ResetDelivery,
       useFactory: ({ env }: AppConfig) =>
-        env.PASSWORD_RESET_DELIVERY === 'file' ? new FileResetDelivery(env.DEV_OUTBOX_DIR) : new NoopResetDelivery(),
+        env.PASSWORD_RESET_DELIVERY === 'file'
+          ? new FileResetDelivery(env.DEV_OUTBOX_DIR)
+          : new NoopResetDelivery(),
       inject: [AppConfig],
     },
     {
@@ -41,11 +47,23 @@ import { AccountController } from './presentation/account.controller.js';
         log: SecurityLog,
         config: AppConfig,
       ) =>
-        new PasswordService(users, sessions, twoFactor, resetTokens, delivery, hasher, unitOfWork, clock, log, {
-          resetTtlSeconds: config.env.RESET_TOKEN_TTL_SECONDS,
-          webOrigin: config.webOrigins[0]!,
-          onDeliveryError: () => new Logger('ResetDelivery').error('Password reset delivery failed'),
-        }),
+        new PasswordService(
+          users,
+          sessions,
+          twoFactor,
+          resetTokens,
+          delivery,
+          hasher,
+          unitOfWork,
+          clock,
+          log,
+          {
+            resetTtlSeconds: config.env.RESET_TOKEN_TTL_SECONDS,
+            webOrigin: config.webOrigins[0]!,
+            onDeliveryError: () =>
+              new Logger('ResetDelivery').error('Password reset delivery failed'),
+          },
+        ),
       inject: [
         UsersRepository,
         SessionsService,
@@ -61,7 +79,8 @@ import { AccountController } from './presentation/account.controller.js';
     },
     {
       provide: ProfileService,
-      useFactory: (users: UsersRepository, twoFactor: TwoFactorService) => new ProfileService(users, twoFactor),
+      useFactory: (users: UsersRepository, twoFactor: TwoFactorService) =>
+        new ProfileService(users, twoFactor),
       inject: [UsersRepository, TwoFactorService],
     },
   ],

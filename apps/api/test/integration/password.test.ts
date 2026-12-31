@@ -10,7 +10,8 @@ afterAll(async () => t.close());
 const change = (token: string, currentPassword = PASSWORD, newPassword = NEW_PASSWORD) =>
   t.post('/password/change', { currentPassword, newPassword }, { token });
 const forgot = (email: string) => t.post('/password/forgot', { email });
-const reset = (token: string, newPassword = NEW_PASSWORD) => t.post('/password/reset', { token, newPassword });
+const reset = (token: string, newPassword = NEW_PASSWORD) =>
+  t.post('/password/reset', { token, newPassword });
 
 describe('change password', () => {
   it('requires the current password and a different new one', async () => {
@@ -53,7 +54,9 @@ describe('password recovery', () => {
     const account = await t.signUp();
     await forgot(account.email).expect(202);
     const token = (await t.resetTokenFor(account.email))!;
-    const stored = await t.db.passwordResetToken.findFirstOrThrow({ where: { user: { email: account.email } } });
+    const stored = await t.db.passwordResetToken.findFirstOrThrow({
+      where: { user: { email: account.email } },
+    });
     expect(Buffer.from(stored.tokenHash).toString('base64url')).not.toBe(token);
 
     const response = await reset(token).expect(204);
@@ -102,14 +105,18 @@ describe('races against a password change', () => {
     const account = await t.signUp();
     const [changed, ...logins] = await Promise.all([
       change(account.accessToken),
-      ...Array.from({ length: 6 }, () => t.post('/auth/login', { email: account.email, password: PASSWORD })),
+      ...Array.from({ length: 6 }, () =>
+        t.post('/auth/login', { email: account.email, password: PASSWORD }),
+      ),
     ]);
     expect(changed.status).toBe(200);
     for (const login of logins) {
       if (login.status !== 200) continue;
       await t.get('/users/me', login.body.accessToken as string).expect(401);
     }
-    const live = await t.db.session.count({ where: { user: { email: account.email }, revokedAt: null } });
+    const live = await t.db.session.count({
+      where: { user: { email: account.email }, revokedAt: null },
+    });
     expect(live).toBe(1);
   });
 });

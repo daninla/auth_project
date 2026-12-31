@@ -7,7 +7,12 @@ import type { AccessTokenService } from '../../../platform/crypto/access-token.j
 import { generateOpaqueToken, sha256 } from '../../../platform/crypto/opaque-token.js';
 import type { SecurityLog } from '../../../platform/logging/security-log.js';
 import type { UsersRepository } from '../../users/index.js';
-import { sessionStatus, type ReauthMethod, type RevokeReason, type SessionRecord } from '../domain/session.js';
+import {
+  sessionStatus,
+  type ReauthMethod,
+  type RevokeReason,
+  type SessionRecord,
+} from '../domain/session.js';
 import { describeUserAgent } from '../domain/user-agent.js';
 import type { SessionsRepository } from './sessions.repository.js';
 
@@ -29,7 +34,8 @@ export interface IssuedSession {
 
 const after = (date: Date, seconds: number) => new Date(date.getTime() + seconds * 1000);
 const earliest = (a: Date, b: Date) => (a < b ? a : b);
-const invalidRefresh = (clearRefreshCookie: boolean) => new AppError('REFRESH_INVALID', { clearRefreshCookie });
+const invalidRefresh = (clearRefreshCookie: boolean) =>
+  new AppError('REFRESH_INVALID', { clearRefreshCookie });
 
 export class SessionsService {
   constructor(
@@ -69,9 +75,14 @@ export class SessionsService {
       const session = await this.sessions.lock(found.sessionId);
       const token = await this.sessions.findToken(hash);
       const now = this.clock.now();
-      if (!session || !token || sessionStatus(session, now) !== 'active') return { kind: 'dead' } as const;
+      if (!session || !token || sessionStatus(session, now) !== 'active')
+        return { kind: 'dead' } as const;
       if (token.usedAt) {
-        await this.sessions.revoke({ userId: session.userId, sessionId: session.id }, 'REFRESH_REUSE', now);
+        await this.sessions.revoke(
+          { userId: session.userId, sessionId: session.id },
+          'REFRESH_REUSE',
+          now,
+        );
         return { kind: 'reuse', session } as const;
       }
       if (token.revokedAt) return { kind: 'superseded' } as const;
@@ -87,7 +98,10 @@ export class SessionsService {
 
     if (outcome.kind === 'rotated') return outcome.issued;
     if (outcome.kind === 'reuse') {
-      this.log.record('refresh_reuse_detected', { userId: outcome.session.userId, sessionId: outcome.session.id });
+      this.log.record('refresh_reuse_detected', {
+        userId: outcome.session.userId,
+        sessionId: outcome.session.id,
+      });
     }
     throw invalidRefresh(outcome.kind !== 'superseded');
   }
@@ -99,7 +113,11 @@ export class SessionsService {
     if (!token) return;
     await this.unitOfWork.run(async () => {
       await this.users.lock(token.userId);
-      await this.sessions.revoke({ userId: token.userId, sessionId: token.sessionId }, 'LOGOUT', this.clock.now());
+      await this.sessions.revoke(
+        { userId: token.userId, sessionId: token.sessionId },
+        'LOGOUT',
+        this.clock.now(),
+      );
     });
     this.log.record('sessions_revoked', { userId: token.userId, sessionId: token.sessionId });
   }
@@ -125,7 +143,11 @@ export class SessionsService {
   /** Re-checks the caller's session under lock; every authenticated mutation goes through this. */
   async lockCurrent(auth: AuthContext): Promise<SessionRecord> {
     const session = await this.sessions.lock(auth.sessionId);
-    if (!session || session.userId !== auth.userId || sessionStatus(session, this.clock.now()) !== 'active') {
+    if (
+      !session ||
+      session.userId !== auth.userId ||
+      sessionStatus(session, this.clock.now()) !== 'active'
+    ) {
       throw new AppError('UNAUTHENTICATED');
     }
     return session;
@@ -170,7 +192,11 @@ export class SessionsService {
   }
 
   revokeOthers(auth: AuthContext, reason: RevokeReason): Promise<number> {
-    return this.sessions.revoke({ userId: auth.userId, exceptSessionId: auth.sessionId }, reason, this.clock.now());
+    return this.sessions.revoke(
+      { userId: auth.userId, exceptSessionId: auth.sessionId },
+      reason,
+      this.clock.now(),
+    );
   }
 
   async logoutOthers(auth: AuthContext): Promise<number> {
@@ -190,7 +216,11 @@ export class SessionsService {
       await this.lockCurrent(auth);
       const target = await this.sessions.findById(targetId);
       if (!target || target.userId !== auth.userId) throw new AppError('SESSION_NOT_FOUND');
-      await this.sessions.revoke({ userId: auth.userId, sessionId: targetId }, 'USER_REVOKED', this.clock.now());
+      await this.sessions.revoke(
+        { userId: auth.userId, sessionId: targetId },
+        'USER_REVOKED',
+        this.clock.now(),
+      );
     });
     this.log.record('sessions_revoked', { userId: auth.userId, sessionId: targetId });
   }
@@ -223,7 +253,12 @@ export class SessionsService {
 
   private async issue(session: SessionRecord, expiresAt: Date, now: Date) {
     const refreshToken = generateOpaqueToken();
-    const tokenId = await this.sessions.insertToken(session.id, sha256(refreshToken), expiresAt, now);
+    const tokenId = await this.sessions.insertToken(
+      session.id,
+      sha256(refreshToken),
+      expiresAt,
+      now,
+    );
     const accessToken = await this.accessTokens.sign({
       userId: session.userId,
       sessionId: session.id,

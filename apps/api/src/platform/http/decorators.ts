@@ -20,11 +20,13 @@ export interface RateRule {
 export const RATE_LIMIT_KEY = 'auth:rate';
 export const RateLimit = (...rules: RateRule[]) => SetMetadata(RATE_LIMIT_KEY, rules);
 
-export const CurrentAuth = createParamDecorator((_: unknown, context: ExecutionContext): AuthContext => {
-  const { auth } = context.switchToHttp().getRequest<AppRequest>();
-  if (!auth) throw new Error('CurrentAuth used on a public route');
-  return auth;
-});
+export const CurrentAuth = createParamDecorator(
+  (_: unknown, context: ExecutionContext): AuthContext => {
+    const { auth } = context.switchToHttp().getRequest<AppRequest>();
+    if (!auth) throw new Error('CurrentAuth used on a public route');
+    return auth;
+  },
+);
 
 export const Client = createParamDecorator((_: unknown, context: ExecutionContext): ClientInfo => {
   const request = context.switchToHttp().getRequest<AppRequest>();

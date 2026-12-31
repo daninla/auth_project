@@ -21,12 +21,20 @@ export class SecretCipher {
     if (version !== 'v1' || !keyId || !iv || !tag || data === undefined) {
       throw new Error('Unsupported secret envelope');
     }
-    const decipher = createDecipheriv('aes-256-gcm', this.key(keyId), Buffer.from(iv, 'base64url'), {
-      authTagLength: 16,
-    });
+    const decipher = createDecipheriv(
+      'aes-256-gcm',
+      this.key(keyId),
+      Buffer.from(iv, 'base64url'),
+      {
+        authTagLength: 16,
+      },
+    );
     decipher.setAAD(Buffer.from(aad));
     decipher.setAuthTag(Buffer.from(tag, 'base64url'));
-    return Buffer.concat([decipher.update(Buffer.from(data, 'base64url')), decipher.final()]).toString('utf8');
+    return Buffer.concat([
+      decipher.update(Buffer.from(data, 'base64url')),
+      decipher.final(),
+    ]).toString('utf8');
   }
 
   private key(id: string): Buffer {

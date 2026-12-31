@@ -13,12 +13,22 @@ export class PrismaTwoFactorRepository extends TwoFactorRepository {
   }
 
   async lock(userId: string): Promise<TwoFactorRecord | null> {
-    await this.db.client.$queryRaw`SELECT 1 FROM two_factor_auth WHERE user_id = ${userId}::uuid FOR UPDATE`;
+    await this.db.client
+      .$queryRaw`SELECT 1 FROM two_factor_auth WHERE user_id = ${userId}::uuid FOR UPDATE`;
     return this.find(userId);
   }
 
-  async savePending(userId: string, secret: string, expiresAt: Date, sessionId: string): Promise<void> {
-    const pending = { pendingSecretEncrypted: secret, pendingExpiresAt: expiresAt, pendingSessionId: sessionId };
+  async savePending(
+    userId: string,
+    secret: string,
+    expiresAt: Date,
+    sessionId: string,
+  ): Promise<void> {
+    const pending = {
+      pendingSecretEncrypted: secret,
+      pendingExpiresAt: expiresAt,
+      pendingSessionId: sessionId,
+    };
     await this.db.client.twoFactorAuth.upsert({
       where: { userId },
       create: { userId, ...pending },
@@ -33,7 +43,12 @@ export class PrismaTwoFactorRepository extends TwoFactorRepository {
   async enable(userId: string, secret: string, usedStep: number, now: Date): Promise<void> {
     await this.db.client.twoFactorAuth.update({
       where: { userId },
-      data: { encryptedSecret: secret, enabledAt: now, lastUsedTimeStep: BigInt(usedStep), ...NO_PENDING },
+      data: {
+        encryptedSecret: secret,
+        enabledAt: now,
+        lastUsedTimeStep: BigInt(usedStep),
+        ...NO_PENDING,
+      },
     });
   }
 
@@ -51,14 +66,22 @@ export class PrismaTwoFactorRepository extends TwoFactorRepository {
     return count === 1;
   }
 
-  async replaceBackupCodes(userId: string, hashes: Uint8Array<ArrayBuffer>[], now: Date): Promise<void> {
+  async replaceBackupCodes(
+    userId: string,
+    hashes: Uint8Array<ArrayBuffer>[],
+    now: Date,
+  ): Promise<void> {
     await this.db.client.backupCode.deleteMany({ where: { userId } });
     await this.db.client.backupCode.createMany({
       data: hashes.map((codeHash) => ({ userId, codeHash, createdAt: now })),
     });
   }
 
-  async consumeBackupCode(userId: string, codeHash: Uint8Array<ArrayBuffer>, now: Date): Promise<boolean> {
+  async consumeBackupCode(
+    userId: string,
+    codeHash: Uint8Array<ArrayBuffer>,
+    now: Date,
+  ): Promise<boolean> {
     const { count } = await this.db.client.backupCode.updateMany({
       where: { userId, codeHash, usedAt: null },
       data: { usedAt: now },

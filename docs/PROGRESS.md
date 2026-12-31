@@ -13,6 +13,10 @@ Status: implemented, tested and independently reviewed (no critical or high find
 - [x] Phase 9: independent final review
 
 ## Log
+### 2026-12-31 — Owner changes
+- Session list shows active sessions only (history UI requirement dropped by the owner; ended rows are still kept 90 days server-side). Single-use hooks and helpers merged into the files that use them.
+- Observed: lint and typecheck clean; API 99 tests, web 11, Playwright 5/5.
+
 ### 2026-12-31 — Independent reviews
 - `security-reviewer` and `reviewer`, read-only: 0 critical, 0 high, 3 medium, the rest low or informational.
 - Fixed: per-IP login limit and predictable passwords; expired sessions rewritten as revoked; origin and TTL validation; IPv6 and unbounded rate-limit keys; token version under lock; failed re-auth logging; first cleanup run; HTTP status codes in the application layer; CORS origins vs CSRF guard; stale backup codes on screen; request timeout; OpenAPI gaps; test claims in TESTING.md.

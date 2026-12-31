@@ -1,11 +1,10 @@
+import { useReauthenticate } from '@/services/auth';
 import { useCallback, useState } from 'react';
-import { type ReauthenticateInput, passwordSchema, totpCodeSchema } from '@auth/contracts';
-import { useMutation } from '@tanstack/react-query';
+import { passwordSchema, totpCodeSchema } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Dialog, Alert, Button, ErrorAlert, Field } from '@/shared/ui';
-import { authService } from '@/services/auth';
 import { toApiError } from '@/shared/api';
 import type { ConfirmIdentity, ReauthMethod } from './constants';
 
@@ -51,13 +50,6 @@ function ProofForm({
     </form>
   );
 }
-
-const useReauthenticate = (onConfirmed: () => void) =>
-  useMutation({
-    mutationFn: (input: ReauthenticateInput) => authService.reauthenticate(input),
-    gcTime: 0,
-    onSuccess: onConfirmed,
-  });
 
 interface Pending {
   methods: ReauthMethod[];

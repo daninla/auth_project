@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { userService } from '@/services/user';
-import { CURRENT_USER_KEY } from './constants';
+import { CURRENT_USER_KEY } from '@/shared/constants';
+import { userService } from './user.service';
 
 export const useCurrentUser = () =>
   useQuery({ queryKey: CURRENT_USER_KEY, queryFn: userService.getMe });

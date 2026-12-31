@@ -67,12 +67,12 @@ pages/     login, register, forgot-password, reset-password, security, sessions
 features/  auth-login, auth-verify-2fa, auth-register, auth-logout, password-forgot,
            password-reset, password-change, 2fa-setup, 2fa-disable,
            backup-codes-regenerate, reauthenticate, session-revoke, sessions-revoke-others
-entities/  user, session, backup-code
+entities/  session, backup-code
 services/  auth, password, user, two-factor, session
 shared/    api, ui, lib, constants.ts
 ```
-- Services are object APIs (`authService.login`), import only `shared` and `contracts`, never React or TanStack Query.
-- Query hooks live in entities (`useCurrentUser`, `useSessions`); mutation hooks in the owning feature.
+- Service objects (`authService.login` in `*.service.ts`) only make requests and never import React or TanStack Query.
+- All query and mutation hooks, with their cache and auth side effects, live beside them in `*.hooks.ts` (`useLogin`, `useSessions`). Services import only `shared` and `contracts`; query keys are in `shared/constants.ts`.
 - Features do not import each other; pages compose `reauthenticate` with sensitive actions.
 - Segments that own constants have `constants.ts`; global ones live in `shared/constants.ts`.
 - Boundaries are lint-enforced with `no-restricted-imports`; verified with a deliberately bad import.

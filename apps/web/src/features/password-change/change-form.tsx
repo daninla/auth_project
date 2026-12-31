@@ -1,11 +1,8 @@
-import { type ChangePasswordInput, newPasswordSchema, passwordSchema } from '@auth/contracts';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useChangePassword } from '@/services/password';
+import { newPasswordSchema, passwordSchema } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { SESSIONS_KEY } from '@/entities/session';
-import { passwordService } from '@/services/password';
-import { authState, withAuthLock } from '@/shared/api';
 import { Alert, Button, ErrorAlert, Field } from '@/shared/ui';
 
 const formSchema = z
@@ -19,20 +16,6 @@ const formSchema = z
     message: 'Passwords do not match',
   });
 type FormValues = z.infer<typeof formSchema>;
-
-function useChangePassword() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    // The new token is stored before the lock is released.
-    mutationFn: (input: ChangePasswordInput) =>
-      withAuthLock(async () => {
-        const tokens = await passwordService.change(input);
-        authState.authenticated(tokens.accessToken);
-      }),
-    gcTime: 0,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: SESSIONS_KEY }),
-  });
-}
 
 export function ChangePasswordForm() {
   const change = useChangePassword();

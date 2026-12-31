@@ -19,7 +19,7 @@ Build the Secure Authentication System according to `docs/SPEC.md`. Documentatio
 - Use ports/interfaces and infrastructure adapters where they add value; avoid needless abstraction.
 - Frontend: FSD without `widgets/`, plus top-level `services/`.
 - Frontend services use object APIs (`userService.create(...)`). Services own Axios requests and return typed data.
-- TanStack Query belongs in hooks within the appropriate entity/feature, not inside transport services.
+- TanStack Query hooks live in `services/<name>/<name>.hooks.ts`, next to the service object they call. Service objects (`*.service.ts`) stay free of React and TanStack Query.
 - React components should normally call hooks, not construct HTTP requests.
 - Keep FSD import direction valid; use public APIs and avoid cross-layer cycles.
 - Put segment-specific constants in `constants.ts`; shared global constants in `shared/constants.ts`.

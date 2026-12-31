@@ -1,19 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { authService } from '@/services/auth';
-import { authState, withAuthLock } from '@/shared/api';
+import { useLogout } from '@/services/auth';
 import { Button } from '@/shared/ui';
-
-function useLogout() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => withAuthLock(authService.logout),
-    onSuccess: () => {
-      authState.anonymous();
-      authState.broadcast('signed-out');
-      queryClient.clear();
-    },
-  });
-}
 
 export function LogoutButton() {
   const logout = useLogout();

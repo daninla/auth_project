@@ -48,3 +48,8 @@ Update this file after each completed work unit: date, changes, tests run, unres
 ### 2026-12-31 — Rename challenges repository
 - `ChallengesRepository` is now `TwoFactorChallengesRepository` (Prisma adapter and file names too). No behaviour change.
 - Observed: `pnpm typecheck` and `pnpm lint` clean; API tests 12 files, 99 passed.
+
+### 2026-12-31 — Query hooks moved to services
+- Owner's decision: all query and mutation hooks now live in `services/<name>/<name>.hooks.ts`; `entities/user` removed; query keys moved to `shared/constants.ts`. No behaviour change intended.
+- Updated CLAUDE.md, ARCH.md, the frontend skill and agent, and the lint rule.
+- Observed: typecheck, lint, build clean; web tests 12 passed; Playwright 5 passed.

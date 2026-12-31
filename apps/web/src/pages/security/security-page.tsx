@@ -4,7 +4,7 @@ import { TwoFactorSetup } from '@/features/2fa-setup';
 import { RegenerateBackupCodes } from '@/features/backup-codes-regenerate';
 import { ChangePasswordForm } from '@/features/password-change';
 import { useReauthPrompt } from '@/features/reauthenticate';
-import { useCurrentUser } from '@/entities/user';
+import { useCurrentUser } from '@/services/user';
 import { Badge, Card, ErrorAlert, Loading } from '@/shared/ui';
 
 export function SecurityPage() {

@@ -1,6 +1,7 @@
 import { RevokeSessionButton } from '@/features/session-revoke';
 import { RevokeOtherSessionsButton } from '@/features/sessions-revoke-others';
-import { SessionItem, useSessions } from '@/entities/session';
+import { SessionItem } from '@/entities/session';
+import { useSessions } from '@/services/session';
 import { Button, Card, ErrorAlert, Loading } from '@/shared/ui';
 
 export function SessionsPage() {

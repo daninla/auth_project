@@ -12,3 +12,5 @@ export const ROUTES = {
   security: '/settings/security',
   sessions: '/settings/sessions',
 } as const;
+export const CURRENT_USER_KEY = ['user', 'me'] as const;
+export const SESSIONS_KEY = ['sessions'] as const;

@@ -67,8 +67,8 @@ export default tseslint.config(
             ...(layer === 'services'
               ? [
                   {
-                    group: ['react', 'react-dom', '@tanstack/*'],
-                    message: 'Services are framework free.',
+                    group: ['react', 'react-dom'],
+                    message: 'Services hold requests and query hooks, not UI.',
                   },
                 ]
               : []),

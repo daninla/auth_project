@@ -1,10 +1,8 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useResetPassword } from '@/services/password';
 import { newPasswordSchema } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { passwordService } from '@/services/password';
-import { authState } from '@/shared/api';
 import { Alert, Button, ErrorAlert, Field } from '@/shared/ui';
 
 const formSchema = z
@@ -14,21 +12,6 @@ const formSchema = z
     message: 'Passwords do not match',
   });
 type FormValues = z.infer<typeof formSchema>;
-
-function useResetPassword(token: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ newPassword }: { newPassword: string }) =>
-      passwordService.reset({ token, newPassword }),
-    gcTime: 0,
-    onSuccess: () => {
-      // The server revoked every session, including any in this browser.
-      authState.anonymous();
-      authState.broadcast('signed-out');
-      queryClient.clear();
-    },
-  });
-}
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const reset = useResetPassword(token);

@@ -1,11 +1,8 @@
-import { useMutation } from '@tanstack/react-query';
+import { useForgotPassword } from '@/services/password';
 import { forgotPasswordSchema, type ForgotPasswordInput } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { passwordService } from '@/services/password';
 import { Alert, Button, ErrorAlert, Field } from '@/shared/ui';
-
-const useForgotPassword = () => useMutation({ mutationFn: passwordService.forgot });
 
 export function ForgotPasswordForm() {
   const forgot = useForgotPassword();

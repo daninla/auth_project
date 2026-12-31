@@ -153,3 +153,20 @@ test('change password, then recover with a reset link', async ({ page, browser }
   await expect(securityHeading(page)).toBeVisible();
   await other.context().close();
 });
+
+test('pages load without breaking the content security policy', async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (event) => {
+      console.error(`CSP violation: ${event.violatedDirective} ${event.blockedURI}`);
+    });
+  });
+  const violations: string[] = [];
+  page.on('console', (message) => {
+    if (message.text().startsWith('CSP violation')) violations.push(message.text());
+  });
+  await signUp(page);
+  await page.getByRole('button', { name: 'Enable two-factor authentication' }).click();
+  await confirmWithPassword(page);
+  await expect(page.getByRole('img', { name: 'Authenticator QR code' })).toBeVisible();
+  expect(violations).toEqual([]);
+});

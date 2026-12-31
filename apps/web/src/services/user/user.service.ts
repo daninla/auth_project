@@ -1,13 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
-import { CURRENT_USER_KEY } from '@/shared/constants';
 import type { CurrentUser } from '@auth/contracts';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { http } from '@/shared/api';
+import { CURRENT_USER_KEY } from '@/shared/constants';
 
-const requests = {
+export const userService = {
   getMe: async () => (await http.get<CurrentUser>('/users/me')).data,
+  useMe: (): UseQueryResult<CurrentUser> =>
+    useQuery({ queryKey: CURRENT_USER_KEY, queryFn: () => userService.getMe() }),
 };
-
-/** Requests and the hooks around them. Same object, so hooks see a replaced request. */
-export const userService = Object.assign(requests, {
-  useMe: () => useQuery({ queryKey: CURRENT_USER_KEY, queryFn: requests.getMe }),
-});

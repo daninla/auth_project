@@ -8,7 +8,7 @@ import { RevokeSessionButton } from '@/features/session-revoke';
 import { authService } from '@/services/auth';
 import { passwordService } from '@/services/password';
 import { userService } from '@/services/user';
-import { authState, configureAuth, http, refreshSession, withAuthLock } from '@/shared/api';
+import { authState, configureAuth, http, refreshSession } from '@/shared/api';
 
 let refreshCalls = 0;
 let seen: string[] = [];
@@ -50,9 +50,8 @@ describe('token refresh', () => {
 
   it('does not deadlock when a request made under the lock has an expired token', async () => {
     const input = { currentPassword: 'old', newPassword: 'a brand new passphrase' };
-    await expect(withAuthLock(() => passwordService.change(input))).resolves.toMatchObject({
-      accessToken: 'fresh',
-    });
+    await passwordService.change(input);
+    expect(authState.getToken()).toBe('fresh');
     expect(refreshCalls).toBe(1);
     // The lock was released.
     await refreshSession();

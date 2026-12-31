@@ -1,6 +1,7 @@
+import { useAction } from '@/shared/lib';
 import { authService } from '@/services/auth';
 import { useCallback, useState } from 'react';
-import { passwordSchema, totpCodeSchema } from '@auth/contracts';
+import { type ReauthenticateInput, passwordSchema, totpCodeSchema } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -15,10 +16,12 @@ const SCHEMAS = {
 
 function ProofForm({
   method,
-  reauth,
+  pending,
+  onSubmit,
 }: {
   method: ReauthMethod;
-  reauth: ReturnType<typeof authService.useReauthenticate>;
+  pending: boolean;
+  onSubmit: (input: ReauthenticateInput) => void;
 }) {
   const { register, handleSubmit, formState } = useForm<{ value: string }>({
     resolver: zodResolver(SCHEMAS[method]),
@@ -30,9 +33,7 @@ function ProofForm({
       noValidate
       className="space-y-4"
       onSubmit={handleSubmit(({ value }) =>
-        reauth.mutate(
-          method === 'password' ? { method, password: value } : { method, code: value },
-        ),
+        onSubmit(method === 'password' ? { method, password: value } : { method, code: value }),
       )}
     >
       <Field
@@ -44,7 +45,7 @@ function ProofForm({
         error={formState.errors.value?.message}
         {...register('value')}
       />
-      <Button type="submit" className="w-full" pending={reauth.isPending}>
+      <Button type="submit" className="w-full" pending={pending}>
         Confirm
       </Button>
     </form>
@@ -88,15 +89,20 @@ export function ReauthForm({
   onConfirmed: () => void;
 }) {
   const [method, setMethod] = useState<ReauthMethod>(methods[0] ?? 'password');
-  const reauth = authService.useReauthenticate(onConfirmed);
-  const wrongCode = reauth.error && toApiError(reauth.error).code === 'INVALID_CODE';
+  const reauth = useAction();
+  const submit = (input: ReauthenticateInput) =>
+    reauth.run(async () => {
+      await authService.reauthenticate(input);
+      onConfirmed();
+    });
+  const wrongCode = reauth.error !== null && toApiError(reauth.error).code === 'INVALID_CODE';
   return (
     <div className="space-y-4">
       <ErrorAlert error={reauth.error} />
       {wrongCode && (
         <Alert>A code works only once. If you just used it, wait for the next one.</Alert>
       )}
-      <ProofForm key={method} method={method} reauth={reauth} />
+      <ProofForm key={method} method={method} pending={reauth.pending} onSubmit={submit} />
       {methods.length > 1 && (
         <Button
           variant="ghost"

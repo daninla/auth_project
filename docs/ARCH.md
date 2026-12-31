@@ -71,8 +71,9 @@ entities/  session, backup-code
 services/  auth, password, user, two-factor, session
 shared/    api, ui, lib, constants.ts
 ```
-- Each service is one object holding its requests (`authService.login`) and the query/mutation hooks with their cache and auth side effects (`authService.useLogin`, `sessionService.useList`). Components call hooks through the object.
-- Services import only `shared`, `contracts` and TanStack Query, no UI; query keys are in `shared/constants.ts`.
+- Each service is one object. Components change data with `await authService.login(data)`; the method owns the side effects (auth lock, token, broadcast, cache). Pending and error state come from `useAction` (`shared/lib`).
+- Reads are query hooks on the same object (`userService.useMe`, `sessionService.useList`).
+- Services import only `shared`, `contracts` and TanStack Query, no UI; the shared `queryClient` is in `shared/api`, query keys in `shared/constants.ts`.
 - Features do not import each other; pages compose `reauthenticate` with sensitive actions.
 - Segments that own constants have `constants.ts`; global ones live in `shared/constants.ts`.
 - Boundaries are lint-enforced with `no-restricted-imports`; verified with a deliberately bad import.

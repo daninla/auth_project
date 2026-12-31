@@ -1,3 +1,4 @@
+import { useAction } from '@/shared/lib';
 import { twoFactorService } from '@/services/two-factor';
 import { Button, ErrorAlert } from '@/shared/ui';
 
@@ -6,15 +7,15 @@ export function DisableTwoFactorButton({
 }: {
   confirmIdentity: () => Promise<boolean>;
 }) {
-  const disable = twoFactorService.useDisable();
+  const disable = useAction();
   return (
     <div className="space-y-2">
       <ErrorAlert error={disable.error} />
       <Button
         variant="destructive"
-        pending={disable.isPending}
+        pending={disable.pending}
         onClick={async () => {
-          if (await confirmIdentity()) disable.mutate();
+          if (await confirmIdentity()) await disable.run(() => twoFactorService.disable());
         }}
       >
         Disable two-factor authentication

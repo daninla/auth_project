@@ -1,3 +1,4 @@
+import { useAction } from '@/shared/lib';
 import { passwordService } from '@/services/password';
 import { newPasswordSchema } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,17 +15,19 @@ const formSchema = z
 type FormValues = z.infer<typeof formSchema>;
 
 export function ResetPasswordForm({ token }: { token: string }) {
-  const reset = passwordService.useReset(token);
+  const reset = useAction();
   const { register, handleSubmit, formState } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
   });
-  if (reset.isSuccess)
+  if (reset.succeeded)
     return <Alert tone="success">Password changed. Sign in with the new password.</Alert>;
   return (
     <form
       noValidate
       className="space-y-4"
-      onSubmit={handleSubmit((values) => reset.mutate(values))}
+      onSubmit={handleSubmit(({ newPassword }) =>
+        reset.run(() => passwordService.reset({ token, newPassword })),
+      )}
     >
       <ErrorAlert error={reset.error} />
       <Field
@@ -41,7 +44,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         error={formState.errors.confirmation?.message}
         {...register('confirmation')}
       />
-      <Button type="submit" className="w-full" pending={reset.isPending}>
+      <Button type="submit" className="w-full" pending={reset.pending}>
         Set new password
       </Button>
     </form>

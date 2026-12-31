@@ -58,3 +58,7 @@ Update this file after each completed work unit: date, changes, tests run, unres
 - Owner's decision: each service is a single object with requests and hooks (`passwordService.useChange()`); `*.hooks.ts` files removed.
 - Known trade-off: `react-hooks/rules-of-hooks` does not check calls through a lowercase object.
 - Observed: typecheck, lint, build clean; web tests 12 passed; Playwright 5 passed.
+
+### 2026-12-31 — Direct service calls
+- Owner's decision: components call `await xxxService.method()`; mutation hooks removed, side effects moved into the methods, pending/error in `useAction`. Reads stay as query hooks. Login tests now fake the transport instead of the service.
+- Observed: typecheck, lint, build clean; web tests 12 passed; Playwright 5 passed.

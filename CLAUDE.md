@@ -19,8 +19,8 @@ Build the Secure Authentication System according to `docs/SPEC.md`. Documentatio
 - Use ports/interfaces and infrastructure adapters where they add value; avoid needless abstraction.
 - Frontend: FSD without `widgets/`, plus top-level `services/`.
 - Frontend services use object APIs (`userService.create(...)`). Services own Axios requests and return typed data.
-- TanStack Query hooks are methods of the service object (`passwordService.useChange()`), next to the requests they call (`passwordService.change(data)`).
-- React components should normally call hooks, not construct HTTP requests.
+- Components change data by calling service methods directly (`await passwordService.change(data)`); the method owns the side effects (auth lock, token, cache). Reads use query hooks on the service object (`userService.useMe()`).
+- React components call services or query hooks, never construct HTTP requests.
 - Keep FSD import direction valid; use public APIs and avoid cross-layer cycles.
 - Put segment-specific constants in `constants.ts`; shared global constants in `shared/constants.ts`.
 

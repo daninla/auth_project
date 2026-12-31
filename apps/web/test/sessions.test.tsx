@@ -32,7 +32,9 @@ describe('sessions page', () => {
     expect(await screen.findByText('Chrome on macOS')).toBeDefined();
     expect(screen.getByText('This device')).toBeDefined();
     await user.click(screen.getByRole('button', { name: 'Revoke' }));
-    await waitFor(() => expect(revoke).toHaveBeenCalledWith('other'));
+    await waitFor(() =>
+      expect(revoke).toHaveBeenCalledWith(expect.objectContaining({ id: 'other' })),
+    );
   });
 
   it('shows the empty state', async () => {

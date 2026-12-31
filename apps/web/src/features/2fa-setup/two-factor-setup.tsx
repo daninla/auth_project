@@ -1,9 +1,14 @@
+import { useAction } from '@/shared/lib';
 import { twoFactorService } from '@/services/two-factor';
-import { confirmTwoFactorSchema, type ConfirmTwoFactorInput } from '@auth/contracts';
+import {
+  confirmTwoFactorSchema,
+  type ConfirmTwoFactorInput,
+  type TwoFactorSetupResponse,
+} from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { QRCodeSVG } from 'qrcode.react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button, Field, Alert, ErrorAlert } from '@/shared/ui';
 import { BackupCodeList } from '@/entities/backup-code';
 import { toApiError } from '@/shared/api';
@@ -51,21 +56,31 @@ function ConfirmForm({ pending, onSubmit, onCancel }: ConfirmFormProps) {
 }
 
 export function TwoFactorSetup({ enabled, confirmPassword, onCodesShown, children }: SetupProps) {
-  const { setup, confirm, reset } = twoFactorService.useSetup();
+  const setup = useAction();
+  const confirm = useAction();
+  const [secret, setSecret] = useState<TwoFactorSetupResponse | null>(null);
+  const [codes, setCodes] = useState<string[] | null>(null);
+  const reset = () => {
+    setup.reset();
+    confirm.reset();
+    setSecret(null);
+    setCodes(null);
+  };
 
-  const shown = Boolean(confirm.data);
+  const shown = codes !== null;
   useEffect(() => onCodesShown(shown), [shown, onCodesShown]);
 
-  if (confirm.data) return <BackupCodeList codes={confirm.data.backupCodes} onDone={reset} />;
+  if (codes) return <BackupCodeList codes={codes} onDone={reset} />;
   if (enabled) return children;
-  if (!setup.data) {
+  if (!secret) {
     return (
       <div className="space-y-3">
         <ErrorAlert error={setup.error} />
         <Button
-          pending={setup.isPending}
+          pending={setup.pending}
           onClick={async () => {
-            if (await confirmPassword()) setup.mutate();
+            if (!(await confirmPassword())) return;
+            await setup.run(async () => setSecret(await twoFactorService.setup()));
           }}
         >
           Enable two-factor authentication
@@ -73,19 +88,25 @@ export function TwoFactorSetup({ enabled, confirmPassword, onCodesShown, childre
       </div>
     );
   }
-  const wrongCode = confirm.error && toApiError(confirm.error).code === 'INVALID_CODE';
+  const wrongCode = confirm.error !== null && toApiError(confirm.error).code === 'INVALID_CODE';
   return (
     <div className="space-y-4">
       <p className="text-sm">Scan the code with an authenticator app, or enter the key by hand.</p>
-      <QRCodeSVG value={setup.data.otpauthUri} title="Authenticator QR code" size={180} />
+      <QRCodeSVG value={secret.otpauthUri} title="Authenticator QR code" size={180} />
       <p className="text-sm">
-        Manual key: <code className="break-all">{setup.data.secret}</code>
+        Manual key: <code className="break-all">{secret.secret}</code>
       </p>
       <ErrorAlert error={confirm.error} />
       {wrongCode && (
         <Alert>A code works only once. If you just used it, wait for the next one.</Alert>
       )}
-      <ConfirmForm pending={confirm.isPending} onSubmit={confirm.mutate} onCancel={reset} />
+      <ConfirmForm
+        pending={confirm.pending}
+        onSubmit={(input) =>
+          confirm.run(async () => setCodes((await twoFactorService.confirm(input)).backupCodes))
+        }
+        onCancel={reset}
+      />
     </div>
   );
 }

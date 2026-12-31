@@ -1,3 +1,4 @@
+import { useAction } from '@/shared/lib';
 import { authService } from '@/services/auth';
 import { emailSchema, newPasswordSchema, PASSWORD_MIN_LENGTH } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,7 +15,7 @@ const formSchema = z
 type FormValues = z.infer<typeof formSchema>;
 
 export function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
-  const registration = authService.useRegister(onRegistered);
+  const registration = useAction();
   const { register, handleSubmit, formState } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
   });
@@ -23,7 +24,12 @@ export function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
     <form
       noValidate
       className="space-y-4"
-      onSubmit={handleSubmit(({ email, password }) => registration.mutate({ email, password }))}
+      onSubmit={handleSubmit(({ email, password }) =>
+        registration.run(async () => {
+          await authService.register({ email, password });
+          onRegistered();
+        }),
+      )}
     >
       <ErrorAlert error={registration.error} />
       <Field
@@ -47,7 +53,7 @@ export function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
         error={errors.confirmation?.message}
         {...register('confirmation')}
       />
-      <Button type="submit" className="w-full" pending={registration.isPending}>
+      <Button type="submit" className="w-full" pending={registration.pending}>
         Create account
       </Button>
     </form>

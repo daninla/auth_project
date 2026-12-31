@@ -1,3 +1,4 @@
+import { useAction } from '@/shared/lib';
 import { passwordService } from '@/services/password';
 import { newPasswordSchema, passwordSchema } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -18,17 +19,20 @@ const formSchema = z
 type FormValues = z.infer<typeof formSchema>;
 
 export function ChangePasswordForm() {
-  const change = passwordService.useChange();
+  const change = useAction();
   const { register, handleSubmit, formState, reset } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
   });
   const submit = handleSubmit(({ currentPassword, newPassword }) =>
-    change.mutate({ currentPassword, newPassword }, { onSuccess: () => reset() }),
+    change.run(async () => {
+      await passwordService.change({ currentPassword, newPassword });
+      reset();
+    }),
   );
   return (
     <form noValidate className="space-y-4" onSubmit={submit}>
       <ErrorAlert error={change.error} />
-      {change.isSuccess && (
+      {change.succeeded && (
         <Alert tone="success">Password changed. Other devices were signed out.</Alert>
       )}
       <Field
@@ -52,7 +56,7 @@ export function ChangePasswordForm() {
         error={formState.errors.confirmation?.message}
         {...register('confirmation')}
       />
-      <Button type="submit" pending={change.isPending}>
+      <Button type="submit" pending={change.pending}>
         Change password
       </Button>
     </form>

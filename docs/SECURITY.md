@@ -46,7 +46,7 @@ Backup codes are never accepted for re-auth. The method is stored, so a TOTP re-
 - Helmet, CSP without inline scripts, `Referrer-Policy: no-referrer`.
 
 ## 6. Abuse controls
-- `@nestjs/throttler`, in memory: **single instance only**, counters reset on restart. Limits in `API.md`.
+- Small fixed-window limiter in platform code (driven by the `Clock` port, keys by IP, user, email), in memory: **single instance only**, counters reset on restart. Limits in `API.md`.
 - Persistent per-user second-factor budget: 10 failures per 15 min across challenges, re-auth and confirm.
 - `TRUST_PROXY_HOPS` integer; defaults to 0 in development/test and must be set explicitly in production (behind a proxy, 0 would put every user in one IP bucket); never "trust all".
 - Unknown email at login verifies a dummy hash and returns the same response.

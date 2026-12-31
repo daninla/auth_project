@@ -1,14 +1,20 @@
 # Progress
 
-Status: design package ready; **waiting for user approval**. Implementation not started.
+Status: plan approved; backend (phases 1–6) implemented and tested; frontend next.
 
 ## Completed
 - [x] Planning baseline (scope, architecture, stack, data model, API, security, testing, phases)
 - [x] Reconcile remaining design decisions
-- [ ] User approval of implementation plan
-- [ ] Implementation
+- [x] User approval of implementation plan (2026-12-31)
+- [x] Phases 1–6: workspace, contracts, database, backend API
+- [ ] Phases 7–9: frontend, E2E and security review, final review
 
 ## Log
+### 2026-12-31 — Backend
+- Implemented contracts, schema, migration and all endpoints in API.md.
+- Observed: `pnpm lint` clean; API typecheck clean; `vitest run` 8 files, 61 tests passed; migration drift check empty; built server answered `/api/v1/docs-json` 200.
+- Deviations: own rate limiter instead of `@nestjs/throttler`; one shared test database instead of per-worker clones.
+
 ### 2026-12-31 — Design reconciliation
 - Read-only analysis by architect, backend, frontend, database, security and test agents.
 - Updated SPEC, ARCH, DATABASE, API, SECURITY, TESTING, PLAN; added `.gitignore`.

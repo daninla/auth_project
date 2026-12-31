@@ -7,7 +7,7 @@
 - E2E (Playwright): critical flows, cross-tab refresh with two pages in one context.
 
 ## 2. Infrastructure
-- Compose PostgreSQL with separate dev, test and e2e databases. Global setup migrates a template and clones one database per worker; truncate between tests; refuse to run on a database whose name does not mark it as test.
+- Compose PostgreSQL with separate dev, test and e2e databases. Global setup recreates and migrates the test database; integration files run serially and use unique accounts; setup refuses a database whose name lacks `_test`.
 - Fresh app per test file (resets the in-memory throttler).
 - `Clock` port with `TestClock.advance()`; no global fake timers around the database. Throttler windows are configured small instead.
 - TOTP codes come from an independent library; the helper never reuses a consumed step.

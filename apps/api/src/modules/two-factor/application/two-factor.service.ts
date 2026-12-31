@@ -51,7 +51,6 @@ export class TwoFactorService {
     return this.repository.clearPending(userId);
   }
 
-  /** Consumes a TOTP step or backup code. Callers hold the user lock and have checked the budget. */
   async consumeFactor(userId: string, factor: SecondFactor): Promise<boolean> {
     const record = await this.repository.lock(userId);
     if (!record?.enabledAt || !record.encryptedSecret) return false;
@@ -107,7 +106,7 @@ export class TwoFactorService {
       const step = matchTotpStep(secret, code, now);
       if (step === null) {
         await this.budget.recordFailure(user);
-        return null; // commit the failure count
+        return null;
       }
       await this.repository.enable(user.id, record.pendingSecretEncrypted, step, now);
       await this.budget.reset(user);

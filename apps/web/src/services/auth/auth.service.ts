@@ -35,7 +35,6 @@ export const authService = {
     );
     signedIn(accessToken);
   },
-  /** Called by the HTTP client, which already holds the auth lock. */
   refresh: async () => (await http.post<Tokens>('/auth/refresh', {}, { skipRefresh: true })).data,
   logout: async () => {
     await withAuthLock(() => http.post('/auth/logout', {}, { skipRefresh: true }));

@@ -20,7 +20,6 @@ describe('session history', () => {
 
     const response = await t.post('/auth/logout-others', {}, { token: current.accessToken });
     expect(response.body.revokedCount).toBe(1);
-    // The expired one keeps no revoke reason.
     expect(await reasons(email)).toEqual(['LOGOUT_OTHERS', null, null]);
   });
 });
@@ -47,7 +46,6 @@ describe('re-authentication', () => {
       .expect(200);
     await t.post('/2fa/disable', {}, { token: otherToken }).expect(204);
 
-    // Setup accepts only a password, and this session confirmed with a code.
     await t.post('/2fa/setup', {}, { token }).expect(403);
   });
 });

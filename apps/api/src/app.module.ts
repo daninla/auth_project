@@ -39,7 +39,6 @@ export class CleanupJob implements OnApplicationBootstrap, OnApplicationShutdown
     const run = () => {
       this.run().catch(() => new Logger('Cleanup').error('Cleanup failed'));
     };
-    // The first run does not wait a day, so frequent restarts cannot starve the job.
     this.timers = [setTimeout(run, FIRST_CLEANUP_MS), setInterval(run, CLEANUP_INTERVAL_MS)];
     this.timers.forEach((timer) => timer.unref());
   }
@@ -71,7 +70,6 @@ export class AppModule {
       providers: [
         CleanupJob,
         { provide: APP_FILTER, useClass: ErrorFilter },
-        // Order matters: origin check, anonymous limits, authentication, per-user limits.
         { provide: APP_GUARD, useClass: CsrfGuard },
         { provide: APP_GUARD, useClass: AnonymousRateGuard },
         { provide: APP_GUARD, useClass: AccessGuard },

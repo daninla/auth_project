@@ -66,7 +66,6 @@ export class AuthController {
     return { status: 'authenticated', ...this.deliver(response, outcome.session) };
   }
 
-  // The per-challenge and per-user code limits are enforced persistently by the service.
   @Post('2fa/verify')
   @HttpCode(200)
   @Public()

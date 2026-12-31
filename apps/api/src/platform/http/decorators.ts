@@ -8,7 +8,6 @@ export const PUBLIC_KEY = 'auth:public';
 export const Public = () => SetMetadata(PUBLIC_KEY, true);
 
 export const COOKIE_ENDPOINT_KEY = 'auth:cookie';
-/** The endpoint reads or writes the refresh cookie, so the CSRF header is mandatory. */
 export const CookieEndpoint = () => SetMetadata(COOKIE_ENDPOINT_KEY, true);
 
 export interface RateRule {

@@ -16,7 +16,6 @@ import { toApiError } from '@/shared/api';
 interface SetupProps {
   enabled: boolean;
   confirmPassword: () => Promise<boolean>;
-  /** Lets the page hide actions that would invalidate the codes on screen. */
   onCodesShown: (shown: boolean) => void;
   children?: ReactNode;
 }

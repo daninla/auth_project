@@ -7,7 +7,6 @@ import { withAuthLock } from './lock';
 
 declare module 'axios' {
   export interface AxiosRequestConfig {
-    /** The caller already holds the auth lock, so a refresh must not take it again. */
     lockHeld?: boolean;
     skipRefresh?: boolean;
     retried?: boolean;
@@ -23,7 +22,6 @@ export const http = axios.create({
 let refreshRequest: (() => Promise<Tokens>) | null = null;
 let inFlight: Promise<void> | null = null;
 
-/** Injected from `app`, because `shared` may not import `services`. */
 export function configureAuth(refresh: () => Promise<Tokens>): void {
   refreshRequest = refresh;
 }
@@ -38,7 +36,6 @@ async function refreshUnlocked(): Promise<void> {
   }
 }
 
-/** One refresh at a time in this tab, and serialised with other tabs. */
 export function refreshSession(): Promise<void> {
   inFlight ??= withAuthLock(refreshUnlocked).finally(() => (inFlight = null));
   return inFlight;
@@ -48,7 +45,6 @@ export async function bootstrapSession(): Promise<void> {
   try {
     await refreshSession();
   } catch {
-    // REFRESH_INVALID already made us anonymous; anything else is worth a retry.
     if (authState.getStatus() === 'unknown') authState.failed();
   }
 }
@@ -71,7 +67,6 @@ http.interceptors.response.use(undefined, async (error: unknown) => {
     throw error;
   }
   const failedWith = config.headers.get('Authorization');
-  // Another request may already have replaced the token.
   if (failedWith === `Bearer ${authState.getToken()}`) {
     await (config.lockHeld ? refreshUnlocked() : refreshSession()).catch(() => {
       throw error;

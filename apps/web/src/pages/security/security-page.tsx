@@ -36,7 +36,6 @@ export function SecurityPage() {
           <DisableTwoFactorButton confirmIdentity={confirmEither} />
         </TwoFactorSetup>
       </Card>
-      {/* Held back while setup codes are on screen, so they cannot go stale. */}
       {twoFactorEnabled && !freshCodes && (
         <Card title="Backup codes" description={`${backupCodesRemaining} unused codes left`}>
           <RegenerateBackupCodes confirmIdentity={confirmEither} />

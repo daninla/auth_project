@@ -21,7 +21,6 @@ export default defineConfig({
           name: 'integration',
           include: ['test/integration/**/*.test.ts'],
           globalSetup: ['test/support/global-setup.ts'],
-          // One shared test database: files must not run in parallel.
           fileParallelism: false,
           testTimeout: 30_000,
           hookTimeout: 30_000,

@@ -8,7 +8,6 @@ export interface Argon2Params {
 }
 
 export class Argon2PasswordHasher extends PasswordHasher {
-  /** Computed up front so the first unknown email costs the same as any other. */
   private readonly dummy: Promise<string>;
 
   constructor(private readonly params: Argon2Params) {

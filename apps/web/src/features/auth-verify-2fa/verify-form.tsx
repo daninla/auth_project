@@ -25,7 +25,6 @@ const SCHEMAS = {
   [AUTH_METHOD.BACKUP_CODE]: z.object({ code: backupCodeSchema }),
 };
 
-/** Remounted per method, so each has its own schema and empty value. */
 function CodeForm({
   method,
   pending,

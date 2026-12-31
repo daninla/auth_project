@@ -7,7 +7,6 @@ import { Alert, AuthLayout } from '@/shared/ui';
 
 export function LoginPage() {
   const registered = Boolean((useLocation().state as { registered?: boolean } | null)?.registered);
-  // Kept only in memory: a reload returns to the password step.
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 

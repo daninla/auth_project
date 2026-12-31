@@ -15,7 +15,6 @@ function update(nextStatus: AuthStatus, token: string | null) {
   listeners.forEach((listener) => listener());
 }
 
-/** The access token lives only in this module's memory. */
 export const authState = {
   getStatus: () => status,
   getToken: () => accessToken,
@@ -27,7 +26,6 @@ export const authState = {
   anonymous: () => update('anonymous', null),
   unknown: () => update('unknown', null),
   failed: () => update('error', null),
-  /** Tells other tabs about an explicit sign-in or sign-out. Tokens are never sent. */
   broadcast: (event: AuthEvent) => channel?.postMessage(event),
   onRemote(handler: (event: AuthEvent) => void) {
     if (!channel) return () => {};

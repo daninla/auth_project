@@ -1,4 +1,3 @@
-// Creates a local .env with freshly generated secrets. Never overwrites an existing one.
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 

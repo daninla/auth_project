@@ -25,9 +25,7 @@ export interface AppErrorOptions {
   message?: string;
   details?: { path: string; message: string }[];
   retryAfterSeconds?: number;
-  /** The caller is signed in and failed to prove their identity again. */
   confirmation?: boolean;
-  /** The refresh credential is finished and the client should drop it. */
   endsSession?: boolean;
 }
 

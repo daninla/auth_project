@@ -1,5 +1,4 @@
 export const API_BASE_URL = '/api/v1';
-/** A stalled request must not hold the cross-tab auth lock for ever. */
 export const REQUEST_TIMEOUT_MS = 15_000;
 export const AUTH_LOCK_NAME = 'auth-refresh';
 export const AUTH_CHANNEL_NAME = 'auth-events';

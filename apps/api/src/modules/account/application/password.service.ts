@@ -61,7 +61,6 @@ export class PasswordService {
     return issued;
   }
 
-  /** Resolves the same way whether or not the account exists. */
   async requestReset(email: string): Promise<void> {
     const user = await this.users.findByEmail(email);
     if (!user) return;
@@ -79,7 +78,6 @@ export class PasswordService {
     });
     this.log.record('password_reset_requested', { userId: user.id });
     try {
-      // The token travels in the fragment so it never reaches server or proxy logs.
       await this.delivery.deliver(
         user.email,
         `${this.settings.webOrigin}/reset-password#token=${token}`,

@@ -8,7 +8,6 @@ const PASSWORD = 'correct horse battery staple';
 const NEW_PASSWORD = 'a completely different passphrase';
 const uniqueEmail = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.test`;
 
-/** `stepOffset` 1 gives the next, still unused, time step without waiting. */
 const totp = (secret: string, stepOffset = 0) =>
   generateSync({ secret, epoch: Math.floor(Date.now() / 1000) + stepOffset * 30 });
 
@@ -120,7 +119,6 @@ test('change password, then recover with a reset link', async ({ page, browser }
   await other.reload();
   await expect(other.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 
-  // The new password works and the old one does not.
   await other.getByLabel('Email').fill(email);
   await other.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await other.getByRole('button', { name: 'Sign in' }).click();

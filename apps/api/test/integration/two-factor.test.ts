@@ -29,7 +29,6 @@ describe('setup', () => {
     await reauth(account, withPassword).expect(200);
     const setup = await t.post('/2fa/setup', {}, { token: account.accessToken }).expect(200);
     expect(setup.body.otpauthUri).toContain('otpauth://totp/');
-    // Single use: a second setup needs a new confirmation of identity.
     await t.post('/2fa/setup', {}, { token: account.accessToken }).expect(403);
     const me = await t.get('/users/me', account.accessToken).expect(200);
     expect(me.body.twoFactorEnabled).toBe(false);
@@ -186,7 +185,6 @@ describe('sensitive changes', () => {
     await regenerate(other.accessToken).expect(403);
     await reauth(other, withPassword).expect(200);
     await regenerate(account.accessToken).expect(200);
-    // Using one session's confirmation leaves the other session's intact.
     await regenerate(other.accessToken).expect(200);
   });
 

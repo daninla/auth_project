@@ -7,7 +7,6 @@ import { Alert, AuthLayout } from '@/shared/ui';
 export function ResetPasswordPage() {
   const [token] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('token'));
 
-  // Remove the token from the address bar and history.
   useEffect(() => {
     if (window.location.hash) {
       window.history.replaceState(window.history.state, '', window.location.pathname);

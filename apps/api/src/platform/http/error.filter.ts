@@ -43,7 +43,6 @@ export class ErrorFilter implements ExceptionFilter {
     const http = host.switchToHttp();
     const response = http.getResponse<Response>();
     const request = http.getRequest<AppRequest>();
-    // Framework errors (unknown route, malformed or oversized body) keep their status.
     const framework =
       exception instanceof HttpException ? exception.getStatus() : bodyParserStatus(exception);
     const error = this.normalize(exception, framework, request.requestId);
@@ -68,7 +67,6 @@ export class ErrorFilter implements ExceptionFilter {
     if (exception instanceof AppError) return exception;
     if (status === 404) return new AppError('NOT_FOUND');
     if (status && status < 500) return new AppError('VALIDATION_ERROR');
-    // Name and stack only: messages of database errors can echo query values.
     const known = exception instanceof Error ? exception : new Error('non-error thrown');
     const frames = known.stack
       ?.split('\n')

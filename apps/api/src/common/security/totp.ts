@@ -18,7 +18,6 @@ export function totpCode(secret: string, step: number): string {
   return String(binary % 10 ** DIGITS).padStart(DIGITS, '0');
 }
 
-/** Returns the matching time step within ±1 of now, or null. Replay is enforced by the caller. */
 export function matchTotpStep(secret: string, code: string, now: Date): number | null {
   const current = Math.floor(now.getTime() / 1000 / TOTP_PERIOD_SECONDS);
   let match: number | null = null;
@@ -32,7 +31,6 @@ export function matchTotpStep(secret: string, code: string, now: Date): number |
 
 export function otpauthUri(secret: string, account: string, issuer: string): string {
   const label = `${encodeURIComponent(issuer)}:${encodeURIComponent(account)}`;
-  // encodeURIComponent, not URLSearchParams: some authenticator apps show "+" literally.
   const query = Object.entries({
     secret,
     issuer,

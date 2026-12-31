@@ -7,7 +7,6 @@ import { renderWithApp } from './render';
 
 beforeEach(() => authState.anonymous());
 
-/** Fakes only the network, so the service still stores the token and status. */
 function fakeApi(replies: Record<string, unknown>) {
   const post = vi.spyOn(http, 'post').mockImplementation(async (url) => ({ data: replies[url] }));
   const bodies = (url: string) =>

@@ -20,7 +20,6 @@ const reply = (config: InternalAxiosRequestConfig, status: number, data: unknown
 };
 const failure = (code: string) => ({ error: { code, message: code, requestId: 'r' } });
 
-/** A server that only accepts the access token issued by the latest refresh. */
 beforeEach(() => {
   refreshCalls = 0;
   seen = [];
@@ -53,7 +52,6 @@ describe('token refresh', () => {
     await passwordService.change(input);
     expect(authState.getToken()).toBe('fresh');
     expect(refreshCalls).toBe(1);
-    // The lock was released.
     await refreshSession();
     expect(refreshCalls).toBe(2);
   });

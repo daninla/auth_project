@@ -3,7 +3,6 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { ResetDelivery } from '../application/reset-delivery.js';
 
-/** Development and test only: configuration rejects it in production. */
 export class FileResetDelivery extends ResetDelivery {
   constructor(private readonly directory: string) {
     super();
@@ -17,7 +16,6 @@ export class FileResetDelivery extends ResetDelivery {
   }
 }
 
-/** Production email delivery is out of scope. */
 export class NoopResetDelivery extends ResetDelivery {
   async deliver(): Promise<void> {}
 }

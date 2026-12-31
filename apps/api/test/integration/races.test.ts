@@ -19,7 +19,6 @@ async function resetToken(email: string) {
   return (await t.resetTokenFor(email))!;
 }
 
-/** Every access token handed out by these responses must be dead or belong to the survivor. */
 async function working(tokens: (string | undefined)[]) {
   const results = await Promise.all(
     tokens.filter(Boolean).map((token) => t.get('/users/me', token)),
@@ -35,7 +34,6 @@ describe('password change against refresh of the same session', () => {
       [account.email],
       () => [change(account.accessToken), refresh(account.cookie)],
     );
-    // If the refresh wins, its successor is replaced; if it loses, it must not look like theft.
     expect(changed!.status).toBe(200);
     expect([200, 401]).toContain(refreshed!.status);
     expect(await liveSessions(account.email)).toBe(1);

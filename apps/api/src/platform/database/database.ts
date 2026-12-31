@@ -13,7 +13,6 @@ export class Database extends UnitOfWork {
     this.prisma = new PrismaClient({ adapter });
   }
 
-  /** The current transaction when inside `run`, otherwise the pooled client. */
   get client(): Prisma.TransactionClient {
     return this.transaction.getStore() ?? this.prisma;
   }

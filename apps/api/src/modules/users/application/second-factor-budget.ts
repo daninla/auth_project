@@ -6,7 +6,6 @@ import type { UsersRepository } from './users.repository.js';
 export const SECOND_FACTOR_MAX_FAILURES = 10;
 export const SECOND_FACTOR_WINDOW_SECONDS = 15 * 60;
 
-/** Persistent per-user limit on wrong codes. Callers must hold the user lock. */
 export class SecondFactorBudget {
   constructor(
     private readonly users: UsersRepository,

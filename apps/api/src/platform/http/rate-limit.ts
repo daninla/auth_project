@@ -9,7 +9,6 @@ const DEFAULT_PER_MINUTE = 100;
 const SWEEP_THRESHOLD = 10_000;
 const MAX_WINDOWS = 100_000;
 
-/** A single IPv6 client usually controls a whole /64, so that is what gets counted. */
 export function addressKey(ip: string): string {
   if (!ip.includes(':') || ip.includes('.')) return ip;
   const [head = '', tail] = ip.split('::');
@@ -19,7 +18,6 @@ export function addressKey(ip: string): string {
   return [...left, ...zeros, ...right].slice(0, 4).join(':');
 }
 
-/** Fixed-window counters in memory: valid for a single API instance only. */
 @Injectable()
 export class RateLimiter {
   private readonly windows = new Map<string, { count: number; resetAt: number }>();
@@ -36,7 +34,6 @@ export class RateLimiter {
     if (!window || window.resetAt <= now) {
       window = { count: 0, resetAt: now + windowSeconds * 1000 };
       this.windows.set(key, window);
-      // Oldest first: memory stays bounded even under a flood of distinct keys.
       if (this.windows.size > MAX_WINDOWS) this.windows.delete(this.windows.keys().next().value!);
     }
     window.count += 1;
@@ -87,7 +84,6 @@ abstract class BaseRateGuard implements CanActivate {
   }
 }
 
-/** Runs before authentication: the global per-IP limit and all anonymous rules. */
 @Injectable()
 export class AnonymousRateGuard extends BaseRateGuard {
   constructor(@Inject(RateLimiter) limiter: RateLimiter, @Inject(Reflector) reflector: Reflector) {
@@ -102,7 +98,6 @@ export class AnonymousRateGuard extends BaseRateGuard {
   }
 }
 
-/** Runs after authentication: per-user rules. */
 @Injectable()
 export class UserRateGuard extends BaseRateGuard {
   constructor(@Inject(RateLimiter) limiter: RateLimiter, @Inject(Reflector) reflector: Reflector) {

@@ -43,7 +43,6 @@ export function base32Decode(text: string): Buffer {
   return Buffer.from(output);
 }
 
-/** 80 random bits as 16 base32 characters. */
 export function generateBackupCode(): string {
   return base32Encode(randomBytes(10));
 }

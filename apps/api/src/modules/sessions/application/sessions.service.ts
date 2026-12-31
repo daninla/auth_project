@@ -68,7 +68,6 @@ export class SessionsService {
     const found = await this.sessions.findToken(hash);
     if (!found) throw invalidRefresh(false);
 
-    // Failures are returned, not thrown, so that a reuse revocation commits.
     const outcome = await this.unitOfWork.run(async () => {
       const session = await this.sessions.lock(found.sessionId);
       const token = await this.sessions.findToken(hash);
@@ -104,7 +103,6 @@ export class SessionsService {
     throw invalidRefresh(outcome.kind !== 'superseded');
   }
 
-  /** Ends the session a refresh cookie belongs to, even if that token is used or expired. */
   async endByRefreshToken(rawToken: string | undefined): Promise<void> {
     if (!rawToken) return;
     const token = await this.sessions.findToken(sha256(rawToken));
@@ -138,7 +136,6 @@ export class SessionsService {
     return { userId: session.userId, sessionId: session.id, tokenVersion: session.tokenVersion };
   }
 
-  /** Re-checks the caller's session under lock; every authenticated mutation goes through this. */
   async lockCurrent(auth: AuthContext): Promise<SessionRecord> {
     const session = await this.sessions.lock(auth.sessionId);
     if (
@@ -158,7 +155,6 @@ export class SessionsService {
     return after(now, this.settings.reauthTtlSeconds);
   }
 
-  /** Re-authentication is single use: a successful check clears it. */
   async consumeReauth(session: SessionRecord, accepted: ReauthMethod[]): Promise<void> {
     const { reauthenticatedAt, reauthMethod } = session;
     if (
@@ -176,7 +172,6 @@ export class SessionsService {
     return this.sessions.clearReauth(userId);
   }
 
-  /** Replaces the current session's tokens; older access tokens stop working immediately. */
   async rotateCurrent(session: SessionRecord): Promise<IssuedSession> {
     const now = this.clock.now();
     const idleExpiresAt = earliest(after(now, this.settings.idleTtlSeconds), session.expiresAt);
@@ -208,7 +203,6 @@ export class SessionsService {
     return count;
   }
 
-  /** Idempotent. Another user's session is indistinguishable from a missing one. */
   async revokeOne(auth: AuthContext, targetId: string): Promise<void> {
     await this.unitOfWork.run(async () => {
       await this.users.lock(auth.userId);

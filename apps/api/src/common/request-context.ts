@@ -1,7 +1,6 @@
 export interface AuthContext {
   userId: string;
   sessionId: string;
-  /** Version the access token was issued for. */
   tokenVersion: number;
 }
 

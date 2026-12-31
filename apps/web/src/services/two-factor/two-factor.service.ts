@@ -12,7 +12,6 @@ export const twoFactorService = {
   setup: async () => (await http.post<TwoFactorSetupResponse>('/2fa/setup', {})).data,
   confirm: async (input: ConfirmTwoFactorInput) => {
     const { data } = await http.post<BackupCodesResponse>('/2fa/confirm', input);
-    // Not awaited: the codes are sent once and must not wait on another request.
     void refreshUser();
     return data;
   },
@@ -22,7 +21,6 @@ export const twoFactorService = {
   },
   regenerateBackupCodes: async () => {
     const { data } = await http.post<BackupCodesResponse>('/2fa/backup-codes/regenerate', {});
-    // Not awaited, for the same reason as in `confirm`.
     void refreshUser();
     return data;
   },

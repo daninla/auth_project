@@ -8,7 +8,6 @@ export default defineConfig({
   timeout: 60_000,
   reporter: 'list',
   globalSetup: './e2e/global-setup.ts',
-  // Uses the locally installed Chrome, so no browser download is needed.
   use: { baseURL: `http://localhost:${WEB_PORT}`, channel: 'chrome', trace: 'retain-on-failure' },
   webServer: [
     {

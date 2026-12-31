@@ -38,7 +38,6 @@ export class PrismaSessionsRepository extends SessionsRepository {
     limit: number,
     cursor?: string,
   ): Promise<SessionRecord[]> {
-    // Keyset rather than a Prisma cursor: the last row of a page may be revoked before the next.
     const last = cursor
       ? await this.db.client.session.findFirst({ where: { id: cursor, userId } })
       : null;
@@ -66,11 +65,9 @@ export class PrismaSessionsRepository extends SessionsRepository {
       id: { equals: selector.sessionId, not: selector.exceptSessionId },
     };
     const { count } = await this.db.client.session.updateMany({
-      // An expired session stays "expired" in the history instead of becoming "revoked".
       where: { ...where, revokedAt: null, idleExpiresAt: { gt: now } },
       data: { revokedAt: now, revokeReason: reason },
     });
-    // A separate statement sees a successor committed by a refresh we waited for.
     await this.db.client.refreshToken.updateMany({
       where: { session: where, usedAt: null, revokedAt: null },
       data: { revokedAt: now },

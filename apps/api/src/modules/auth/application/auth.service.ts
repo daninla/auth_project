@@ -63,7 +63,6 @@ export class AuthService {
       : null;
 
     const outcome = await this.unitOfWork.run<LoginOutcome>(async () => {
-      // A concurrent password change or reset must not be followed by a new session.
       const locked = await this.users.lock(user.id);
       if (!locked || locked.credentialVersion !== user.credentialVersion) {
         throw new AppError('INVALID_CREDENTIALS');
@@ -97,7 +96,6 @@ export class AuthService {
     const found = await this.challenges.findByHash(sha256(input.challengeToken));
     if (!found) throw new AppError('CHALLENGE_INVALID');
 
-    // Wrong codes are returned, not thrown, so that the counters commit.
     const session = await this.unitOfWork.run(async () => {
       const user = await this.users.lock(found.userId);
       const challenge = await this.challenges.lock(found.id);

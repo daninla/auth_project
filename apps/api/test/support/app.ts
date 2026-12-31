@@ -63,7 +63,6 @@ export async function createTestApp(
     bodyParser: false,
     ...(!options.logs && { logger: false as const }),
   });
-  // The testing module silences ordinary log levels.
   if (options.logs) app.useLogger(new ConsoleLogger());
   setupApp(app, config);
   await app.listen(0);
@@ -112,7 +111,6 @@ export async function createTestApp(
   };
   const signUp = async () => login(await register());
 
-  /** A TOTP code from an independent library; advances the clock so the step is unused. */
   const totp = (secret: string) => {
     clock.advance(30);
     return generateSync({ secret, epoch: Math.floor(clock.now().getTime() / 1000) });
@@ -155,10 +153,6 @@ export async function createTestApp(
     await rm(outbox, { recursive: true, force: true });
   };
 
-  /**
-   * Holds a row lock from a second connection so that concurrent requests pile up on it,
-   * then releases them together.
-   */
   const contend = async (
     lockSql: string,
     params: unknown[],
@@ -172,7 +166,6 @@ export async function createTestApp(
       const calls = requests();
       const results = Promise.all(calls.map((call) => Promise.resolve(call)));
       for (let attempt = 0; ; attempt++) {
-        // Activity statistics are otherwise frozen for the length of the transaction.
         await blocker.query('SELECT pg_stat_clear_snapshot()');
         const { rows } = await blocker.query(
           "SELECT count(*)::int AS waiting FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'",

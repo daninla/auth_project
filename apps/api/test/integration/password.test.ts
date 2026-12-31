@@ -32,7 +32,6 @@ describe('change password', () => {
     await t.get('/users/me', other.accessToken).expect(401);
     await t.post('/auth/refresh', {}, { cookie: other.cookie }).expect(401);
 
-    // The superseded cookie fails without being treated as theft.
     const stale = await t.post('/auth/refresh', {}, { cookie: account.cookie }).expect(401);
     expect(stale.headers['set-cookie']).toBeUndefined();
     await t.post('/auth/refresh', {}, { cookie: t.cookieOf(response) }).expect(200);

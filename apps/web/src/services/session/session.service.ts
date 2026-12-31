@@ -25,7 +25,6 @@ export const sessionService = {
       await queryClient.invalidateQueries({ queryKey: SESSIONS_KEY });
       return;
     }
-    // Revoking the current session clears the cookie, so it must not overlap a refresh.
     await withAuthLock(() => http.delete(path(id), { lockHeld: true }));
     authState.anonymous();
     authState.broadcast('signed-out');

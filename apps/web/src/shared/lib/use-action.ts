@@ -2,7 +2,6 @@ import { useCallback, useRef, useState } from 'react';
 
 const IDLE = { pending: false, succeeded: false, error: null as unknown };
 
-/** Pending and error state around an `await`ed service call. `reset` also ignores a running one. */
 export function useAction() {
   const [state, setState] = useState(IDLE);
   const latest = useRef(0);

@@ -1,7 +1,6 @@
 export abstract class PasswordHasher {
   abstract hash(password: string): Promise<string>;
   abstract verify(hash: string, password: string): Promise<boolean>;
-  /** Spends the same work as a real check so unknown accounts are not distinguishable. */
   abstract verifyDummy(password: string): Promise<false>;
   abstract needsRehash(hash: string): boolean;
 }
@@ -40,7 +39,6 @@ export type SecurityEvent =
   | 'backup_codes_regenerated';
 
 export abstract class SecurityLog {
-  /** Only identifiers are accepted, so secrets cannot reach the log through this API. */
   abstract record(
     event: SecurityEvent,
     context?: { userId?: string; sessionId?: string; ip?: string | null },

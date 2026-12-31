@@ -37,7 +37,6 @@ export type ReauthenticateInput = z.infer<typeof reauthenticateSchema>;
 
 export interface Tokens {
   accessToken: string;
-  /** Seconds. */
   expiresIn: number;
 }
 

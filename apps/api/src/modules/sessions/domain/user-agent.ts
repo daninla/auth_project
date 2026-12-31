@@ -15,7 +15,6 @@ const DEVICES: [RegExp, string][] = [
   [/Linux/, 'Linux'],
 ];
 
-/** Coarse labels for the session list; the raw header is not stored. */
 export function describeUserAgent(userAgent: string | null): {
   browser: string | null;
   deviceName: string | null;

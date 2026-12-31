@@ -1,6 +1,5 @@
 import { AppError } from '../app-error.js';
 
-// Common choices that already satisfy the 12-character minimum.
 const BLOCKLIST = new Set([
   '123456789012',
   '1234567890123',
@@ -45,7 +44,6 @@ function isPredictable(value: string): boolean {
   );
 }
 
-/** Length limits live in the contract schema; these checks need server context. */
 export function assertAcceptablePassword(
   password: string,
   email: string,

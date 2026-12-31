@@ -31,7 +31,6 @@ export abstract class SessionsRepository {
     limit: number,
     cursor?: string,
   ): Promise<SessionRecord[]>;
-  /** Revokes matching sessions and their unused refresh tokens. Returns the number revoked. */
   abstract revoke(selector: SessionSelector, reason: RevokeReason, now: Date): Promise<number>;
   abstract setReauth(sessionId: string, at: Date, method: ReauthMethod): Promise<void>;
   abstract clearSessionReauth(sessionId: string): Promise<void>;
@@ -47,10 +46,8 @@ export abstract class SessionsRepository {
     now: Date,
   ): Promise<string>;
   abstract findToken(hash: Uint8Array<ArrayBuffer>): Promise<RefreshTokenRecord | null>;
-  /** True only for the single caller that consumed a live token. */
   abstract consumeToken(id: string, now: Date): Promise<boolean>;
   abstract linkReplacement(id: string, replacementId: string): Promise<void>;
-  /** Marks live tokens revoked (not used), so presenting them later is not treated as reuse. */
   abstract revokeLiveTokens(sessionId: string, now: Date): Promise<void>;
 
   abstract deleteEndedBefore(cutoff: Date, batch: number): Promise<number>;

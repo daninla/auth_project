@@ -19,7 +19,6 @@ export abstract class TwoFactorRepository {
   abstract clearPending(userId: string): Promise<void>;
   abstract enable(userId: string, secret: string, usedStep: number, now: Date): Promise<void>;
   abstract remove(userId: string): Promise<void>;
-  /** True only if `step` is newer than every step consumed before. */
   abstract consumeStep(userId: string, step: number): Promise<boolean>;
   abstract replaceBackupCodes(
     userId: string,

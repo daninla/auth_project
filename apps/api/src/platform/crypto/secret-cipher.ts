@@ -1,7 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { SecretCipher } from '../../common/security/ports.js';
 
-/** AES-256-GCM with a versioned keyring. Envelope: v1:keyId:iv:tag:ciphertext */
 export class AesGcmSecretCipher extends SecretCipher {
   constructor(
     private readonly keys: ReadonlyMap<string, Buffer>,

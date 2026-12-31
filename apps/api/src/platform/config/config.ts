@@ -23,6 +23,10 @@ const schema = z
     JWT_ISSUER: z.string().default('auth-api'),
     JWT_AUDIENCE: z.string().default('auth-web'),
     TOTP_ENCRYPTION_KEYS: z.string().transform((value, ctx) => {
+      const invalid = () => {
+        ctx.addIssue({ code: 'custom', message: 'must be a JSON object of base64 32-byte keys' });
+        return z.NEVER;
+      };
       try {
         const keys = z
           .record(z.string().regex(/^[A-Za-z0-9_-]+$/), z.base64())
@@ -30,12 +34,10 @@ const schema = z
         const decoded = new Map(
           Object.entries(keys).map(([id, key]) => [id, Buffer.from(key, 'base64')]),
         );
-        if ([...decoded.values()].every((key) => key.length === 32)) return decoded;
+        return [...decoded.values()].every((key) => key.length === 32) ? decoded : invalid();
       } catch {
-        // reported below without echoing the value
+        return invalid();
       }
-      ctx.addIssue({ code: 'custom', message: 'must be a JSON object of base64 32-byte keys' });
-      return z.NEVER;
     }),
     TOTP_ACTIVE_KEY_ID: z.string().min(1),
     TOTP_ISSUER: z.string().default('Secure Auth'),
@@ -53,7 +55,6 @@ const schema = z
     TOTP_SETUP_TTL_SECONDS: integer(600, 1, 3600),
     REAUTH_TTL_SECONDS: integer(300, 1, 3600),
     SESSION_RETENTION_DAYS: integer(90, 1),
-    /** Raises all rate limits for local test runs; must stay 1 in production. */
     RATE_LIMIT_MULTIPLIER: integer(1, 1),
   })
   .superRefine((env, ctx) => {
@@ -107,7 +108,6 @@ export class AppConfig {
     return new AppConfig(env, origins(env.WEB_ORIGIN), origins(env.CORS_ORIGINS));
   }
 
-  /** Secure unless explicitly running locally. */
   get secureCookies(): boolean {
     return this.env.NODE_ENV === 'production';
   }

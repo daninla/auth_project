@@ -17,7 +17,6 @@ export default tseslint.config(
   tseslint.configs.recommended,
   { languageOptions: { globals: { ...globals.node } } },
   {
-    // Domain and application layers stay framework-free.
     files: ['apps/api/src/modules/*/{domain,application}/**/*.ts', 'apps/api/src/common/**/*.ts'],
     rules: {
       'no-restricted-imports': [
@@ -36,7 +35,6 @@ export default tseslint.config(
       ],
     },
   },
-  // Frontend: FSD import direction is app > pages > features > entities > services > shared.
   {
     files: ['apps/web/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },

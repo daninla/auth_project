@@ -1,27 +1,14 @@
 import { Logger } from '@nestjs/common';
+import { SecurityLog, type SecurityEvent } from '../../common/security/ports.js';
+import { requestIdStore } from './request-id.js';
 
-export type SecurityEvent =
-  | 'registered'
-  | 'login_succeeded'
-  | 'login_failed'
-  | 'second_factor_failed'
-  | 'refresh_reuse_detected'
-  | 'sessions_revoked'
-  | 'password_changed'
-  | 'password_reset_requested'
-  | 'password_reset'
-  | 'two_factor_enabled'
-  | 'two_factor_disabled'
-  | 'backup_codes_regenerated';
-
-/** Only identifiers are accepted, so secrets cannot reach the log through this API. */
-export class SecurityLog {
+export class NestSecurityLog extends SecurityLog {
   private readonly logger = new Logger('Security');
 
   record(
     event: SecurityEvent,
     context: { userId?: string; sessionId?: string; ip?: string | null } = {},
   ): void {
-    this.logger.log(JSON.stringify({ event, ...context }));
+    this.logger.log(JSON.stringify({ event, requestId: requestIdStore.getStore(), ...context }));
   }
 }

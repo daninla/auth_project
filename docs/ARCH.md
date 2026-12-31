@@ -27,13 +27,13 @@ packages/contracts/  Zod request/response schemas and error codes (ESM build)
 docker-compose.yml   PostgreSQL
 pnpm-workspace.yaml
 ```
-`packages/contracts` is the single source of request/response shapes. It is imported by backend presentation and by frontend layers; never by backend domain/application.
+`packages/contracts` is the single source of request/response shapes. It is imported by backend presentation and by frontend layers. Backend domain/application may import its types only (`import type`).
 
 ## 4. Backend modules
 ```
 apps/api/src/
-  platform/   config, database (Prisma, unit of work), crypto, http (error filter, origin/CSRF guard, rate limit, request id), logging
-  common/     ports, errors, decorators; no infrastructure
+  platform/   config, database (Prisma, unit of work), crypto adapters, http (error filter, origin/CSRF guard, rate limit, decorators), logging
+  common/     ports (clock, unit of work, hashing, cipher, access token, security log), errors, pure security helpers (tokens, TOTP, password policy)
   modules/
     users/       user record, password hash, credential version, second-factor failure budget
     sessions/    sessions, refresh tokens, revocation, access guard, session history endpoints

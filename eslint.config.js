@@ -30,6 +30,7 @@ export default tseslint.config(
             '**/generated/**',
             '**/infrastructure/**',
             '**/presentation/**',
+            '**/platform/**',
           ],
         },
       ],

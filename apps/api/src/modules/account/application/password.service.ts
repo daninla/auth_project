@@ -1,12 +1,11 @@
+import type { PasswordHasher, SecurityLog } from '../../../common/security/ports.js';
 import type { ChangePasswordInput, ResetPasswordInput } from '@auth/contracts';
 import { AppError } from '../../../common/app-error.js';
 import type { Clock } from '../../../common/clock.js';
 import type { AuthContext } from '../../../common/request-context.js';
 import type { UnitOfWork } from '../../../common/unit-of-work.js';
-import { generateOpaqueToken, sha256 } from '../../../platform/crypto/opaque-token.js';
-import type { PasswordHasher } from '../../../platform/crypto/password-hasher.js';
-import { assertAcceptablePassword } from '../../../platform/crypto/password-policy.js';
-import type { SecurityLog } from '../../../platform/logging/security-log.js';
+import { generateOpaqueToken, sha256 } from '../../../common/security/opaque-token.js';
+import { assertAcceptablePassword } from '../../../common/security/password-policy.js';
 import type { IssuedSession, SessionsService } from '../../sessions/index.js';
 import type { TwoFactorService } from '../../two-factor/index.js';
 import type { UsersRepository } from '../../users/index.js';

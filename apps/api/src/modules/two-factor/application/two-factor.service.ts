@@ -1,12 +1,11 @@
+import type { SecretCipher, SecurityLog } from '../../../common/security/ports.js';
 import type { BackupCodesResponse, TwoFactorSetupResponse } from '@auth/contracts';
 import { AppError } from '../../../common/app-error.js';
 import type { Clock } from '../../../common/clock.js';
 import type { AuthContext } from '../../../common/request-context.js';
 import type { UnitOfWork } from '../../../common/unit-of-work.js';
-import { generateBackupCode, sha256 } from '../../../platform/crypto/opaque-token.js';
-import type { SecretCipher } from '../../../platform/crypto/secret-cipher.js';
-import { generateTotpSecret, matchTotpStep, otpauthUri } from '../../../platform/crypto/totp.js';
-import type { SecurityLog } from '../../../platform/logging/security-log.js';
+import { generateBackupCode, sha256 } from '../../../common/security/opaque-token.js';
+import { generateTotpSecret, matchTotpStep, otpauthUri } from '../../../common/security/totp.js';
 import type { SessionsService } from '../../sessions/index.js';
 import type { SecondFactorBudget, User, UsersRepository } from '../../users/index.js';
 import type { TwoFactorRepository } from './two-factor.repository.js';

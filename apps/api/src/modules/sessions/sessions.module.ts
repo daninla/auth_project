@@ -1,10 +1,9 @@
+import { AccessTokenService, SecurityLog } from '../../common/security/ports.js';
 import { Module } from '@nestjs/common';
 import { Clock } from '../../common/clock.js';
 import { UnitOfWork } from '../../common/unit-of-work.js';
 import { AppConfig } from '../../platform/config/config.js';
-import { AccessTokenService } from '../../platform/crypto/access-token.js';
 import { Database } from '../../platform/database/database.js';
-import { SecurityLog } from '../../platform/logging/security-log.js';
 import { UsersModule, UsersRepository } from '../users/index.js';
 import { SessionsRepository } from './application/sessions.repository.js';
 import { SessionsService } from './application/sessions.service.js';

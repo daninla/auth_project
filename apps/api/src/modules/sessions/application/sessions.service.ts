@@ -1,11 +1,10 @@
+import type { AccessTokenService, SecurityLog } from '../../../common/security/ports.js';
 import type { ListSessionsQuery, SessionListResponse, Tokens } from '@auth/contracts';
 import { AppError } from '../../../common/app-error.js';
 import type { Clock } from '../../../common/clock.js';
 import type { AuthContext, ClientInfo } from '../../../common/request-context.js';
 import type { UnitOfWork } from '../../../common/unit-of-work.js';
-import type { AccessTokenService } from '../../../platform/crypto/access-token.js';
-import { generateOpaqueToken, sha256 } from '../../../platform/crypto/opaque-token.js';
-import type { SecurityLog } from '../../../platform/logging/security-log.js';
+import { generateOpaqueToken, sha256 } from '../../../common/security/opaque-token.js';
 import type { UsersRepository } from '../../users/index.js';
 import {
   sessionStatus,

@@ -1,13 +1,8 @@
 import { jwtVerify, SignJWT } from 'jose';
 import type { Clock } from '../../common/clock.js';
+import { AccessTokenService, type AccessClaims } from '../../common/security/ports.js';
 
-export interface AccessClaims {
-  userId: string;
-  sessionId: string;
-  version: number;
-}
-
-export class AccessTokenService {
+export class JwtAccessTokenService extends AccessTokenService {
   private readonly key: Uint8Array;
 
   constructor(
@@ -19,6 +14,7 @@ export class AccessTokenService {
     },
     private readonly clock: Clock,
   ) {
+    super();
     this.key = new TextEncoder().encode(options.secret);
   }
 

@@ -5,9 +5,9 @@ import {
   base32Encode,
   generateBackupCode,
   generateOpaqueToken,
-} from '../../src/platform/crypto/opaque-token.js';
-import { SecretCipher } from '../../src/platform/crypto/secret-cipher.js';
-import { generateTotpSecret, matchTotpStep, totpCode } from '../../src/platform/crypto/totp.js';
+} from '../../src/common/security/opaque-token.js';
+import { AesGcmSecretCipher } from '../../src/platform/crypto/secret-cipher.js';
+import { generateTotpSecret, matchTotpStep, totpCode } from '../../src/common/security/totp.js';
 
 describe('TOTP', () => {
   it('matches the RFC 6238 SHA-1 vectors (last six digits)', () => {
@@ -39,12 +39,12 @@ describe('secret encryption', () => {
     ['a', Buffer.alloc(32, 1)],
     ['b', Buffer.alloc(32, 2)],
   ]);
-  const cipher = new SecretCipher(keys, 'a');
+  const cipher = new AesGcmSecretCipher(keys, 'a');
 
   it('round-trips with a fresh IV and reads old keys after rotation', () => {
     const first = cipher.encrypt('secret', 'user-1');
     expect(cipher.encrypt('secret', 'user-1')).not.toBe(first);
-    expect(new SecretCipher(keys, 'b').decrypt(first, 'user-1')).toBe('secret');
+    expect(new AesGcmSecretCipher(keys, 'b').decrypt(first, 'user-1')).toBe('secret');
   });
 
   it('rejects another owner, tampering and unknown keys', () => {

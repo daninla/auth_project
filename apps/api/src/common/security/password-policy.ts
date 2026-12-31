@@ -1,4 +1,4 @@
-import { AppError } from '../../common/app-error.js';
+import { AppError } from '../app-error.js';
 
 // Common choices that already satisfy the 12-character minimum.
 const BLOCKLIST = new Set([

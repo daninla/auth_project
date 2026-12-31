@@ -1,10 +1,9 @@
+import { PasswordHasher, SecurityLog } from '../../common/security/ports.js';
 import { Module } from '@nestjs/common';
 import { Clock } from '../../common/clock.js';
 import { UnitOfWork } from '../../common/unit-of-work.js';
 import { AppConfig } from '../../platform/config/config.js';
-import { PasswordHasher } from '../../platform/crypto/password-hasher.js';
 import { Database } from '../../platform/database/database.js';
-import { SecurityLog } from '../../platform/logging/security-log.js';
 import { SessionsModule, SessionsService } from '../sessions/index.js';
 import { TwoFactorModule, TwoFactorService } from '../two-factor/index.js';
 import { SecondFactorBudget, UsersModule, UsersRepository } from '../users/index.js';

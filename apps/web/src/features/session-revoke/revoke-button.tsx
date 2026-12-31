@@ -11,7 +11,7 @@ export function RevokeSessionButton({ session }: { session: Session }) {
     // Revoking the current session clears the cookie, so it must not overlap a refresh.
     mutationFn: () =>
       session.current
-        ? withAuthLock(() => sessionService.revoke(session.id))
+        ? withAuthLock(() => sessionService.revoke(session.id, { lockHeld: true }))
         : sessionService.revoke(session.id),
     onSuccess: () => {
       if (!session.current) return queryClient.invalidateQueries({ queryKey: SESSIONS_KEY });

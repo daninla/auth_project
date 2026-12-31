@@ -8,7 +8,8 @@ export function useTwoFactorSetup() {
   const confirm = useMutation({
     mutationFn: twoFactorService.confirm,
     gcTime: 0,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CURRENT_USER_KEY }),
+    // Not awaited: the codes are sent once and must not wait on another request.
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: CURRENT_USER_KEY }),
   });
   const reset = () => {
     setup.reset();

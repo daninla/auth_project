@@ -1,6 +1,6 @@
 import { CSRF_HEADER, CSRF_HEADER_VALUE, type Tokens } from '@auth/contracts';
 import axios, { isAxiosError, type InternalAxiosRequestConfig } from 'axios';
-import { API_BASE_URL } from '../constants';
+import { API_BASE_URL, REQUEST_TIMEOUT_MS } from '../constants';
 import { authState } from './auth-state';
 import { toApiError } from './errors';
 import { withAuthLock } from './lock';
@@ -16,6 +16,7 @@ declare module 'axios' {
 
 export const http = axios.create({
   baseURL: API_BASE_URL,
+  timeout: REQUEST_TIMEOUT_MS,
   headers: { [CSRF_HEADER]: CSRF_HEADER_VALUE },
 });
 

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { DisableTwoFactorButton } from '@/features/2fa-disable';
 import { TwoFactorSetup } from '@/features/2fa-setup';
 import { RegenerateBackupCodes } from '@/features/backup-codes-regenerate';
@@ -7,6 +8,7 @@ import { useCurrentUser } from '@/entities/user';
 import { Badge, Card, ErrorAlert, Loading } from '@/shared/ui';
 
 export function SecurityPage() {
+  const [freshCodes, setFreshCodes] = useState(false);
   const user = useCurrentUser();
   const { confirmIdentity, dialog } = useReauthPrompt();
 
@@ -28,10 +30,13 @@ export function SecurityPage() {
         <TwoFactorSetup
           enabled={twoFactorEnabled}
           confirmPassword={() => confirmIdentity(['password'])}
-        />
-        {twoFactorEnabled && <DisableTwoFactorButton confirmIdentity={confirmEither} />}
+          onCodesShown={setFreshCodes}
+        >
+          <DisableTwoFactorButton confirmIdentity={confirmEither} />
+        </TwoFactorSetup>
       </Card>
-      {twoFactorEnabled && (
+      {/* Held back while setup codes are on screen, so they cannot go stale. */}
+      {twoFactorEnabled && !freshCodes && (
         <Card title="Backup codes" description={`${backupCodesRemaining} unused codes left`}>
           <RegenerateBackupCodes confirmIdentity={confirmEither} />
         </Card>

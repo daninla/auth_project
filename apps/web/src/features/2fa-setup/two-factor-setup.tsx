@@ -1,4 +1,5 @@
 import { QRCodeSVG } from 'qrcode.react';
+import { useEffect, type ReactNode } from 'react';
 import { BackupCodeList } from '@/entities/backup-code';
 import { toApiError } from '@/shared/api';
 import { Alert, Button, ErrorAlert } from '@/shared/ui';
@@ -9,13 +10,20 @@ interface SetupProps {
   enabled: boolean;
   /** Resolves true once the password has been confirmed. */
   confirmPassword: () => Promise<boolean>;
+  /** Lets the page hide actions that would invalidate the codes on screen. */
+  onCodesShown: (shown: boolean) => void;
+  /** Management actions, shown once 2FA is on and the codes are saved. */
+  children?: ReactNode;
 }
 
-export function TwoFactorSetup({ enabled, confirmPassword }: SetupProps) {
+export function TwoFactorSetup({ enabled, confirmPassword, onCodesShown, children }: SetupProps) {
   const { setup, confirm, reset } = useTwoFactorSetup();
 
+  const shown = Boolean(confirm.data);
+  useEffect(() => onCodesShown(shown), [shown, onCodesShown]);
+
   if (confirm.data) return <BackupCodeList codes={confirm.data.backupCodes} onDone={reset} />;
-  if (enabled) return null;
+  if (enabled) return children;
   if (!setup.data) {
     return (
       <div className="space-y-3">

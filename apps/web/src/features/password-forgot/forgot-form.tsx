@@ -1,12 +1,11 @@
 import { forgotPasswordSchema, type ForgotPasswordInput } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-import { passwordService } from '@/services/password';
 import { Alert, Button, ErrorAlert, Field } from '@/shared/ui';
+import { useForgotPassword } from './use-forgot-password';
 
 export function ForgotPasswordForm() {
-  const forgot = useMutation({ mutationFn: passwordService.forgot });
+  const forgot = useForgotPassword();
   const { register, handleSubmit, formState } = useForm<ForgotPasswordInput>({
     resolver: zodResolver(forgotPasswordSchema),
   });

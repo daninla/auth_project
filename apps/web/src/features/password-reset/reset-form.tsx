@@ -1,11 +1,9 @@
 import { newPasswordSchema } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { passwordService } from '@/services/password';
-import { authState } from '@/shared/api';
 import { Alert, Button, ErrorAlert, Field } from '@/shared/ui';
+import { useResetPassword } from './use-reset-password';
 
 const formSchema = z
   .object({ newPassword: newPasswordSchema, confirmation: z.string() })
@@ -16,17 +14,7 @@ const formSchema = z
 type FormValues = z.infer<typeof formSchema>;
 
 export function ResetPasswordForm({ token }: { token: string }) {
-  const queryClient = useQueryClient();
-  const reset = useMutation({
-    mutationFn: ({ newPassword }: FormValues) => passwordService.reset({ token, newPassword }),
-    gcTime: 0,
-    onSuccess: () => {
-      // The server revoked every session, including any in this browser.
-      authState.anonymous();
-      authState.broadcast('signed-out');
-      queryClient.clear();
-    },
-  });
+  const reset = useResetPassword(token);
   const { register, handleSubmit, formState } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
   });

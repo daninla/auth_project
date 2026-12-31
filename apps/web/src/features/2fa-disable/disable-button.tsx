@@ -1,18 +1,12 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CURRENT_USER_KEY } from '@/entities/user';
-import { twoFactorService } from '@/services/two-factor';
 import { Button, ErrorAlert } from '@/shared/ui';
+import { useDisableTwoFactor } from './use-disable-two-factor';
 
 export function DisableTwoFactorButton({
   confirmIdentity,
 }: {
   confirmIdentity: () => Promise<boolean>;
 }) {
-  const queryClient = useQueryClient();
-  const disable = useMutation({
-    mutationFn: twoFactorService.disable,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CURRENT_USER_KEY }),
-  });
+  const disable = useDisableTwoFactor();
   return (
     <div className="space-y-2">
       <ErrorAlert error={disable.error} />

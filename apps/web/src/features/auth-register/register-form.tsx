@@ -1,10 +1,9 @@
 import { emailSchema, newPasswordSchema, PASSWORD_MIN_LENGTH } from '@auth/contracts';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { authService } from '@/services/auth';
 import { Button, ErrorAlert, Field } from '@/shared/ui';
+import { useRegister } from './use-register';
 
 const formSchema = z
   .object({ email: emailSchema, password: newPasswordSchema, confirmation: z.string() })
@@ -15,11 +14,7 @@ const formSchema = z
 type FormValues = z.infer<typeof formSchema>;
 
 export function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
-  const registration = useMutation({
-    mutationFn: ({ email, password }: FormValues) => authService.register({ email, password }),
-    gcTime: 0,
-    onSuccess: onRegistered,
-  });
+  const registration = useRegister(onRegistered);
   const { register, handleSubmit, formState } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
   });
@@ -28,7 +23,7 @@ export function RegisterForm({ onRegistered }: { onRegistered: () => void }) {
     <form
       noValidate
       className="space-y-4"
-      onSubmit={handleSubmit((values) => registration.mutate(values))}
+      onSubmit={handleSubmit(({ email, password }) => registration.mutate({ email, password }))}
     >
       <ErrorAlert error={registration.error} />
       <Field

@@ -1,9 +1,13 @@
 import { backupCodeSchema, totpCodeSchema, type VerifyTwoFactorInput } from '@auth/contracts';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
-import { authService } from '@/services/auth';
-import { authState, toApiError, withAuthLock } from '@/shared/api';
-import { Button, ErrorAlert, Field } from '@/shared/ui';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { toApiError } from '@/shared/api';
+import { Alert, Button, ErrorAlert, Field } from '@/shared/ui';
+import { useVerifyTwoFactor } from './use-verify-two-factor';
+
+type Method = VerifyTwoFactorInput['method'];
 
 interface VerifyFormProps {
   challengeToken: string;
@@ -11,60 +15,68 @@ interface VerifyFormProps {
   onExpired: (message: string) => void;
 }
 
-export function VerifyTwoFactorForm({ challengeToken, onExpired }: VerifyFormProps) {
-  const queryClient = useQueryClient();
-  const [method, setMethod] = useState<VerifyTwoFactorInput['method']>('totp');
-  const [code, setCode] = useState('');
-  const [fieldError, setFieldError] = useState<string>();
-  const verify = useMutation({
-    mutationFn: (input: VerifyTwoFactorInput) =>
-      withAuthLock(() => authService.verifyTwoFactor(input)),
-    gcTime: 0,
-    onSuccess: ({ accessToken }) => {
-      queryClient.clear();
-      authState.authenticated(accessToken);
-      authState.broadcast('signed-in');
-    },
-    onError: (error) => {
-      const { code: errorCode, message } = toApiError(error);
-      if (errorCode === 'CHALLENGE_INVALID') onExpired(message);
-    },
+const SCHEMAS = {
+  totp: z.object({ code: totpCodeSchema }),
+  backup_code: z.object({ code: backupCodeSchema }),
+};
+
+/** Remounted per method, so each has its own schema and empty value. */
+function CodeForm({
+  method,
+  verify,
+  challengeToken,
+}: {
+  method: Method;
+  verify: ReturnType<typeof useVerifyTwoFactor>;
+  challengeToken: string;
+}) {
+  const { register, handleSubmit, formState } = useForm<{ code: string }>({
+    resolver: zodResolver(SCHEMAS[method]),
+    defaultValues: { code: '' },
   });
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const schema = method === 'totp' ? totpCodeSchema : backupCodeSchema;
-    const parsed = schema.safeParse(code);
-    if (!parsed.success) return setFieldError(parsed.error.issues[0]?.message);
-    setFieldError(undefined);
-    verify.mutate({ challengeToken, method, code: parsed.data });
-  };
-
-  const toggle = () => {
-    setMethod(method === 'totp' ? 'backup_code' : 'totp');
-    setCode('');
-    setFieldError(undefined);
-    verify.reset();
-  };
-
   return (
-    <form noValidate className="space-y-4" onSubmit={submit}>
-      <ErrorAlert error={verify.error} />
+    <form
+      noValidate
+      className="space-y-4"
+      onSubmit={handleSubmit(({ code }) => verify.mutate({ challengeToken, method, code }))}
+    >
       <Field
         label={method === 'totp' ? 'Authentication code' : 'Backup code'}
         autoComplete="one-time-code"
         inputMode={method === 'totp' ? 'numeric' : 'text'}
         autoFocus
-        value={code}
-        onChange={(event) => setCode(event.target.value)}
-        error={fieldError}
+        error={formState.errors.code?.message}
+        {...register('code')}
       />
       <Button type="submit" className="w-full" pending={verify.isPending}>
         Verify
       </Button>
-      <Button variant="ghost" className="w-full" onClick={toggle}>
+    </form>
+  );
+}
+
+export function VerifyTwoFactorForm({ challengeToken, onExpired }: VerifyFormProps) {
+  const [method, setMethod] = useState<Method>('totp');
+  const verify = useVerifyTwoFactor(onExpired);
+  const wrongCode = verify.error && toApiError(verify.error).code === 'INVALID_CODE';
+
+  return (
+    <div className="space-y-4">
+      <ErrorAlert error={verify.error} />
+      {wrongCode && method === 'totp' && (
+        <Alert>A code works only once. If you just used it, wait for the next one.</Alert>
+      )}
+      <CodeForm key={method} method={method} verify={verify} challengeToken={challengeToken} />
+      <Button
+        variant="ghost"
+        className="w-full"
+        onClick={() => {
+          setMethod(method === 'totp' ? 'backup_code' : 'totp');
+          verify.reset();
+        }}
+      >
         {method === 'totp' ? 'Use a backup code' : 'Use the authenticator app'}
       </Button>
-    </form>
+    </div>
   );
 }

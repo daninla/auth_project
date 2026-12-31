@@ -21,7 +21,7 @@ Status: approved 2026-12-31 and implemented; change it together with the code. Z
 
 | Code | Status | Meaning |
 |---|---|---|
-| VALIDATION_ERROR | 400 | schema or password policy |
+| VALIDATION_ERROR | 400 | schema or password policy; unreadable JSON; 413 for a body over 16 kB |
 | RESET_TOKEN_INVALID | 400 | unknown, used, expired or superseded |
 | PASSWORD_UNCHANGED | 400 | new password equals current |
 | UNAUTHENTICATED | 401 | access token or session invalid; the only code that triggers client refresh |

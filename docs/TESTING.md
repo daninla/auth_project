@@ -1,0 +1,43 @@
+# Testing Strategy
+
+## 1. Levels
+- Unit (Vitest): password policy, token/crypto/TOTP helpers (RFC 6238 vectors), domain rules.
+- Integration (Vitest + Supertest, real PostgreSQL): every endpoint, ownership, expiry, rate limits.
+- Frontend (Vitest + RTL): forms, loading/error/success/empty states, 2FA, sessions, single-flight refresh, password change with an expired access token (no lock deadlock). Mock the service boundary.
+- E2E (Playwright): critical flows, cross-tab refresh with two pages in one context.
+
+## 2. Infrastructure
+- Compose PostgreSQL with separate dev, test and e2e databases. Global setup migrates a template and clones one database per worker; truncate between tests; refuse to run on a database whose name does not mark it as test.
+- Fresh app per test file (resets the in-memory throttler).
+- `Clock` port with `TestClock.advance()`; no global fake timers around the database. Throttler windows are configured small instead.
+- TOTP codes come from an independent library; the helper never reuses a consumed step.
+- Reset tokens are read from a per-run dev outbox; the TOTP secret is read from the setup screen. No test backdoors in production code.
+- Phase 1 smoke test proves Nest DI works under Vitest 5 (fallback `unplugin-swc`).
+
+## 3. Concurrency
+Fire parallel requests against a listening server with a pool ≥10. Force contention by holding `SELECT ... FOR UPDATE` on the target row from a second client, then release. Assert both responses and final rows; repeat unforced runs.
+
+Cases: refresh vs refresh; TOTP step; backup code; reset token; challenge; password change/reset vs login, 2FA verify and refresh; parallel wrong codes never exceed the budget; double regenerate never yields 20 codes.
+
+## 4. Acceptance traceability (SPEC §6)
+| # | Criterion | Level | Test |
+|---|---|---|---|
+| 1 | duplicate email | U,I | case/space variants → 409; parallel register → one row |
+| 2 | invalid credentials | I | identical 401, no session, no cookie |
+| 3 | 2FA gate | I,E | only a challenge; unusable as bearer; expired/reused/6th attempt fail |
+| 4 | rotation and reuse | I,E | replay kills that session only |
+| 5 | revoked session | I,E | `/users/me` and refresh → 401 |
+| 6 | backup code once | I | sequential and parallel |
+| 7 | TOTP replay | U,I | same step on another challenge/re-auth fails |
+| 8 | reset expiry/one-time | I | boundary, reuse, parallel |
+| 9 | reset revokes all | I,E | all sessions die, challenges die, 2FA remains |
+| 10 | change password | I,E | current required; others revoked; old access token dead |
+| 11 | re-auth | I,W | missing, expired, wrong method, other session, second use |
+| 12 | ownership | I | foreign session → 404, untouched |
+| 13 | limits, generic recovery | I | 429 per endpoint; identical forgot responses |
+| 14 | history UI | W,E | active, revoked, expired rows; revoke one/others |
+
+Also: CSRF (bad/missing Origin, missing header), cookie flags in production mode, no plaintext secrets in DB, tampered ciphertext or unknown key id fails, captured logs contain no secrets, production config rejects the dev outbox. Argon2 timing equalisation is a review item, not a test.
+
+## 5. Quality gates
+Root scripts: `pnpm lint`, `test` (all Vitest suites), `typecheck`, `build`, `test:unit`, `test:int`, `test:web`, `test:e2e`. Per-phase gates: `PLAN.md`. Report exact commands and observed results; mark not-run as not-run. Coverage is a signal, not proof.
